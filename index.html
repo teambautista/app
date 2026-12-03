@@ -304,9 +304,10 @@ var MAC_TXT={kcal:'las calorías',c:'los carbohidratos',p:'la proteína',g:'las 
 function estado(n){n=String(n).toLowerCase();if(/\bcrud[oa]s?\b/.test(n))return 'cru';if(/\b(cocid[oa]s?|horneado|horneada|a la plancha)\b/.test(n))return 'coc';return '';}
 function nomCat(n){var m=String(n).match(/^(.*?)\s*\(([^)]*)\)\s*$/);return m?m[1]:n;}
 function qTxt(o,q){if(o.u==='pz'){var g=String(o.n).match(/pz\s*(\d+)\s*gr/i);return q+' pz'+(g?' ('+Math.round(q*Number(g[1]))+' g)':'');}return Math.round(q)+(o.u==='ml'?' mL':' g');}
+function baseAl(n){return nomCat(n).toLowerCase().replace(/\b(crud[oa]s?|cocid[oa]s?)\b/g,'').replace(/\s+/g,' ').trim();}
 function r1(x){return Math.round(x*10)/10;}
 function equivalentes(a){var C=cat(),o=C[a.k];if(!o)return null;var m=macroGrupo(o.gr);if(!m)return null;var tg=m==='kcal'?a.kcal:a[m];if(!(tg>0))return null;var eo=estado(o.n),out=[];
-  Object.keys(C).forEach(function(k){var r=C[k];if(r.gr!==o.gr||r.n===o.n)return;var er=estado(r.n);if(eo&&er&&er!==eo)return;var per=r[m];if(!(per>0))return;var q=tg/per;
+  Object.keys(C).forEach(function(k){var r=C[k];if(r.gr!==o.gr||r.n===o.n||baseAl(r.n)===baseAl(o.n))return;var er=estado(r.n);if(eo&&er&&er!==eo)return;var per=r[m];if(!(per>0))return;var q=tg/per;
     if(r.u==='pz'){q=Math.max(.5,Math.round(q*2)/2);if(q>12)return;}else{q=Math.max(5,Math.round(q/5)*5);if(q>600)return;}
     var x={n:nomCat(r.n),k:r.n,cant:q,q:qTxt(r,q),kcal:Math.round(r.kcal*q),p:r1(r.p*q),g:r1(r.g*q),c:r1(r.c*q)};x.dk=x.kcal-a.kcal;out.push(x);});
   out.sort(function(x,y){return Math.abs(x.dk)-Math.abs(y.dk);});return {m:m,lista:out};}
