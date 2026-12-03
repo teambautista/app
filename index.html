@@ -61,6 +61,14 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:12px}
 .wd.today{background:#6D3FD6}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;background:#0F0D17;color:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;max-width:448px;margin:0 auto}
+.splash{position:fixed;inset:0;background:#0F0D17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:50}
+.splash img{width:200px;max-width:60vw;animation:resp 1.8s ease-in-out infinite}
+@keyframes resp{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1)}}
+.splash .bar{width:150px;height:3px;border-radius:2px;background:#2A2338;overflow:hidden;position:relative}
+.splash .bar i{position:absolute;top:0;left:-45%;width:45%;height:100%;border-radius:2px;background:linear-gradient(90deg,#6D3FD6,#B9A4F5);animation:barra 1.2s ease-in-out infinite}
+@keyframes barra{to{left:100%}}
+.splash .sl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#B9A4F5;font-weight:600}
+.splash .ms{font-size:13px;color:#8C84A3;min-height:18px;transition:opacity .35s}
 .center{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 .spin{width:36px;height:36px;border-radius:18px;border:4px solid #EDE8F8;border-top-color:#6D3FD6;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
 .beta{font-size:11px;color:#5B5668;text-align:center;padding:4px 16px}
@@ -91,7 +99,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .a-ck{animation:tbCk .32s ease-out}
 @media (prefers-reduced-motion:reduce){[class*="a-"],.a-hijos>*{animation:none!important}.btn:active,.btn2:active,.chip:active,.ck:active,.seg button:active,.nav button:active,.exh:active{transform:none}}
 </style></head>
-<body><div id="app" class="app"><div class="center"><div class="spin"></div><span class="muted">Cargando tu plan…</span></div></div>
+<body><div id="app" class="app"><div class="splash"><img src="https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak" alt="Team Bautista"><span class="sl">Ciencia aplicada a tu físico</span><div class="bar"><i></i></div><span class="ms" id="splMsg">Preparando tu plan</span></div></div>
 <script>
 var LOGO='https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak';
 var D=null,S={supl:{},sust:{},orden:{},ordOk:{},cardio:{},cambios:{},eq:null,tab:'inicio',dia:null,abierto:0,hechos:{},kg:{},rp:{},tipo:null,comidas:{},rest:0,ini:{},fin:{},verFin:null,verAlim:null,okOtro:{},pend:null};
@@ -890,7 +898,8 @@ var TOKEN=null;try{TOKEN=localStorage.getItem('tb_token');}catch(e){}
 var LG={paso:1,correo:'',env:false,err:'',info:''};
 function api(body){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
 function guardaToken(t){TOKEN=t;try{if(t)localStorage.setItem('tb_token',t);else localStorage.removeItem('tb_token');}catch(e){}}
-function cargando(msg){document.getElementById('app').innerHTML='<div class="center"><div class="spin"></div><span class="muted">'+esc(msg||'Cargando tu plan…')+'</span></div>';}
+var SPLM=['Preparando tu plan','Acomodando tus comidas','Cargando tu entrenamiento','Revisando tu progreso'],SPLT=null;
+function cargando(msg){document.getElementById('app').innerHTML='<div class="splash"><img src="'+LOGO+'" alt="Team Bautista"><span class="sl">Ciencia aplicada a tu físico</span><div class="bar"><i></i></div><span class="ms" id="splMsg">'+esc(msg||SPLM[0])+'</span></div>';if(SPLT)clearInterval(SPLT);if(msg)return;var k=0;SPLT=setInterval(function(){var el=document.getElementById('splMsg');if(!el){clearInterval(SPLT);SPLT=null;return;}k=(k+1)%SPLM.length;el.style.opacity=0;setTimeout(function(){el.textContent=SPLM[k];el.style.opacity=1;},350);},1500);}
 function vLogin(){var p2=LG.paso===2;
   var h='<div class="hdr" style="padding:28px 20px 30px;align-items:center;text-align:center;gap:12px"><img class="logo" style="height:56px" src="'+LOGO+'" alt="Team Bautista"><span style="font-size:13px;color:#B9A4F5;font-weight:600">Ciencia aplicada a tu físico</span></div>';
   h+='<div class="body" style="padding-top:22px"><div class="card" style="gap:14px;padding:22px 18px">';
@@ -913,7 +922,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203221717';
+var BUILD='20261203223158';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
