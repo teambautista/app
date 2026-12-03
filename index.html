@@ -398,9 +398,26 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
   api({accion:'verificar',correo:LG.correo,codigo:c}).then(function(r){LG.env=false;if(r&&r.ok&&r.token){guardaToken(r.token);LG={paso:1,correo:'',env:false,err:'',info:''};boot();}else{LG.err=(r&&r.error)||'No se pudo verificar.';vLogin();}}).catch(function(){LG.env=false;LG.err='No se pudo conectar. Revisa tu internet e intenta de nuevo.';vLogin();});}
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
+// ===== Botón / gesto de atrás del celular =====
+var SALIR_T=null;
+function guardia(){try{history.pushState({tb:1},'');}catch(e){}}
+function atras(){
+  if(S.pend){S.pend=null;render();return true;}
+  if(S.pendA){S.pendA=null;render();return true;}
+  if(S.opc){cierraOpc();return true;}
+  if(S.eq){cierraEq();return true;}
+  if(S.com){cierraCom();return true;}
+  if(S.tec){cierraTec();return true;}
+  if(S.verFin!=null){S.verFin=null;render();return true;}
+  if(S.verAlim){S.verAlim=null;render();return true;}
+  if(S.tab!=='inicio'){go('inicio');return true;}
+  return false;}
+function avisoSalir(){var t=document.getElementById('salirToast');if(t)t.remove();t=document.createElement('div');t.id='salirToast';t.className='toast a-sube';t.style.cssText='justify-content:center;font-size:13px;font-weight:600;z-index:70';t.textContent='Vuelve a dar atrás para salir';document.body.appendChild(t);
+  clearTimeout(SALIR_T);SALIR_T=setTimeout(function(){var x=document.getElementById('salirToast');if(x)x.remove();guardia();},2200);}
+window.addEventListener('popstate',function(){if(!D)return;var x=document.getElementById('salirToast');if(x)x.remove();clearTimeout(SALIR_T);if(atras())guardia();else avisoSalir();});
 function boot(){try{DEMO=new URLSearchParams(location.search).get('demo')==='1';}catch(e){}
   if(!TOKEN){vLogin();return;}
   cargando();
-  api({accion:'datos',token:TOKEN}).then(function(d){if(d&&d.error==='SIN_SESION'){sesionVencida();return;}if(!d||d.error)return fallo(d?d.error:'Error');D=d;CLAVE=d.correo||'yo';cargaLocal();cargaHist();if(DEMO)demoHist();render();}).catch(function(){fallo('No se pudo cargar tu plan. Revisa tu internet e intenta de nuevo.');});}
+  api({accion:'datos',token:TOKEN}).then(function(d){if(d&&d.error==='SIN_SESION'){sesionVencida();return;}if(!d||d.error)return fallo(d?d.error:'Error');D=d;CLAVE=d.correo||'yo';cargaLocal();cargaHist();if(DEMO)demoHist();render();guardia();}).catch(function(){fallo('No se pudo cargar tu plan. Revisa tu internet e intenta de nuevo.');});}
 boot();
 </script></body></html>
