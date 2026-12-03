@@ -680,7 +680,7 @@ function ckCardio(){var l=ckDiasCardio(),n=l.filter(function(x){return x.v;}).le
     h+='<div style="display:flex;gap:8px">'+(cor?'<button class="btn2" style="flex:1;height:42px" onclick="CK.cd={};CK.cdCom=\'\';S.ckEd=null;guardaCk();render()">Usar lo de la app</button>':'')+'<button class="btn" style="flex:1;height:42px" onclick="S.ckEd=null;render()">Listo</button></div>';}
   return h+'</div>';}
 function ckPaso1(){var a=ckAuto(),h='<span class="muted" style="font-size:13px;line-height:1.5;padding:0 2px">Esto lo llenó la app con lo que registraste en los últimos 14 días. Si algo no cuadra, corrígelo y cuéntale a tu coach qué pasó.</span>';
-  CKD.forEach(function(d,di){if(d.k==='obj'||d.k==='pro')return;if(d.k==='car'){h+=ckCardio();return;}if(d.k==='sup'&&!(D.supl||[]).length)return;var v=ckVal(d.k,a),e=CK.ed[d.k],ab=S.ckEd===d.k;
+  CKD.forEach(function(d,di){if(d.k==='obj'||d.k==='pro'||d.k==='sup')return;if(d.k==='car'){h+=ckCardio();return;}var v=ckVal(d.k,a),e=CK.ed[d.k],ab=S.ckEd===d.k;
     h+='<div class="card" id="ckd_'+d.k+'" style="gap:10px'+(e?';border:1.5px solid #B9A4F5':'')+'"><div class="row"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:14px">'+esc(d.t)+'</span><span class="muted" style="font-size:11px'+(e?';color:#6D3FD6;font-weight:700':'')+'">'+esc(ckSub(d,a))+'</span></span><span style="display:flex;align-items:center;gap:10px"><b style="font-size:15px;text-align:right">'+esc(ckTxtVal(d,v,a))+'</b>'+(ab?'':'<button onclick="ckEdita(\''+d.k+'\')" style="border:0;background:#EDE8F8;color:#6D3FD6;border-radius:8px;height:30px;padding:0 10px;font-weight:700;font-size:12px">Editar</button>')+'</span></div>';
     if(ab){var tmp=S.ckTmp;
       if(d.tipo==='pesos'){h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">';for(var i=0;i<6;i++)h+='<input class="ckin" inputmode="decimal" placeholder="Pesaje '+(i+1)+'" value="'+esc(tmp.v[i]!=null?tmp.v[i]:'')+'" oninput="S.ckTmp.v['+i+']=this.value">';h+='</div>';}
@@ -715,10 +715,10 @@ function ckEnviar(){if(S.ckEnv||!ckValida())return;var a=ckAuto(),r={},cor=[];
   var ps=ckVal('pesos',a)||[];for(var i=0;i<6;i++)r['Pesaje '+(i+1)]=ps[i]!=null?ps[i]:'';
   var mp={ent:'¿Qué % de entrenamientos',ali:'¿Qué % de días cumpliste',obj:'Objetivo de pasos cumplido',pas:'Promedio de pasos diarios',car:'Cardio realizado',pro:'¿En cuántos ejercicios lograste progresar'};
   Object.keys(mp).forEach(function(k){var v=ckVal(k,a);r[mp[k]]=v==null?'':v;});var cdl=ckDiasCardio();if(cdl.length){var cdn=cdl.filter(function(x){return x.v;}).length;r[mp.car]=cdn<cdl.length?'Realicé menos de lo pautado':'Realicé lo pautado';var falt=cdl.filter(function(x){return !x.v;}).map(function(x){return new Date(x.f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'numeric'});});r['Cardio detalle']=cdn+' de '+cdl.length+' sesiones'+(falt.length?' · faltó: '+falt.join(', '):'')+(String(CK.cdCom||'').trim()?' · '+String(CK.cdCom).trim():'');}else r[mp.car]='';var pvx=ckVal('pas',a),mtx=metaPasos();if(pvx!=null&&mtx&&mtx.min)r[mp.obj]=escala10(Math.min(1,pvx/mtx.min));
-  CKD.forEach(function(d){var e=CK.ed[d.k];if(e&&d.k!=='obj'&&d.k!=='car'&&d.k!=='pro')cor.push(d.t+': '+ckTxtVal(d,e.o,a)+' → '+ckTxtVal(d,e.v,a)+' ('+e.p+')');});
+  CKD.forEach(function(d){var e=CK.ed[d.k];if(e&&d.k!=='obj'&&d.k!=='car'&&d.k!=='pro'&&d.k!=='sup')cor.push(d.t+': '+ckTxtVal(d,e.o,a)+' → '+ckTxtVal(d,e.v,a)+' ('+e.p+')');});
   ckPasos().forEach(function(qs){(qs||[]).forEach(function(q){if(q.h)return;var v=CK.r[q.k];if(v==null)return;if(q.tipo==='multi'){var s=(v.s||[]).join(', ');r[q.k]=s+(v.d&&s!==q.sol?': '+v.d:'');}else r[q.k]=v;});});
   if(!/^(F|MUJ)/i.test(String(D.perfil.sexo||'').trim()))r['Fase del ciclo menstrual']='No aplica';
-  r['Declaro que he completado']='Entendido y confirmo';r['Datos corregidos']=cor.join(' | ');if((D.supl||[]).length){var vs=ckVal('sup',a);r['% suplementos']=vs==null?'':vs;}CKL.forEach(function(l){r['Foto '+l[0]]=(CK.fotos[l[0]]||{}).url||'';});
+  r['Declaro que he completado']='Entendido y confirmo';r['Datos corregidos']=cor.join(' | ');CKL.forEach(function(l){r['Foto '+l[0]]=(CK.fotos[l[0]]||{}).url||'';});
   S.ckEnv=1;S.ckErr=null;render();
   var fin=function(){CK.enviado=true;CK.fEnv=D.hoyTxt;CK.paso=0;guardaCk();H.checkins=(H.checkins||[]).concat([[D.hoyTxt,ps.length?r1x(prom(ps)):null]]);S.ckEnv=0;S.ck=null;S.popK=1;window.scrollTo(0,0);render();setTimeout(confeti,150);};
   if(DEMO){fin();return;}
@@ -911,7 +911,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203220609';
+var BUILD='20261203221050';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
