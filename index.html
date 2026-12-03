@@ -128,7 +128,7 @@ function vEntreno(){
   var cur=dias.filter(function(d){return d.i===S.dia;})[0],bl=D.entreno.bloques[cur.b];
   var tot=0,done=0;bl.ejercicios.forEach(function(e,i){for(var k=0;k<e.series;k++){tot++;if(S.hechos[cur.b+'-'+i+'-'+k])done++;}});
   var pct=tot?Math.round(done/tot*100):0,C=2*Math.PI*27;
-  var h='<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista">'+(D.perfil.micro?'<span class="pill">Micro '+esc(D.perfil.micro)+' de 4</span>':'')+'</div>';
+  var h='<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista"><div style="display:flex;gap:6px;align-items:center">'+(D.perfil.micro?'<span class="pill">Micro '+esc(D.perfil.micro)+' de 4</span>':'')+'<button class="pill" role="switch" aria-checked="'+CRON+'" aria-label="Cronómetro de descanso" onclick="toggleCron()" style="display:flex;align-items:center;gap:5px;background:'+(CRON?'#6D3FD6':'transparent')+';border-color:'+(CRON?'#6D3FD6':'#4A4166')+';color:'+(CRON?'#fff':'#B9A4F5')+'">'+svg('M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',CRON?'#fff':'#B9A4F5',13)+'Cronómetro '+(CRON?'on':'off')+'</button></div></div>';
   h+='<div class="chips">'+dias.map(function(d){return '<button class="chip'+(d.i===S.dia?' on':'')+'" onclick="S.dia='+d.i+';S.abierto=0;render()">'+esc(cap(d.dia).slice(0,3))+' · '+esc(cap(d.nombre))+'</button>';}).join('')+'</div>';
   h+='<div class="row"><div style="display:flex;flex-direction:column;gap:2px"><span class="k kl">'+esc(cur.dia)+' · '+bl.ejercicios.length+' ejercicios</span><h1>'+esc(cap(bl.titulo))+'</h1><span style="font-size:12px;color:#EDE8F8">'+done+' de '+tot+' series</span></div><div style="position:relative;width:64px;height:64px;flex-shrink:0"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#2A2440" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#B9A4F5" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><span class="big" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff">'+pct+'%</span></div></div></div>';
   h+='<div class="body">';
@@ -147,7 +147,7 @@ function vEntreno(){
   return h;
 }
 function segs(t){var m=String(t||'').match(/(\d+)(?::(\d+))?/);if(!m)return 90;return m[2]?Number(m[1])*60+Number(m[2]):Number(m[1])*60;}
-function marca(key,on,desc){if(!on)PK='[data-k="'+key+'"]';var b=key.split('-')[0];if(!on&&!esHoy(+b)&&!S.okOtro[b]){S.pend={key:key,desc:desc,b:+b};render();return;}if(!on&&!S.ini[b])S.ini[b]=Date.now();var was=blockDone(b);S.hechos[key]=!on;if(!on)S.rest=segs(desc);if(!was&&blockDone(b)){S.fin[b]=Date.now();S.verFin=+b;S.rest=0;window.scrollTo(0,0);render();setTimeout(confeti,150);return;}render();}
+function marca(key,on,desc){if(!on)PK='[data-k="'+key+'"]';var b=key.split('-')[0];if(!on&&!esHoy(+b)&&!S.okOtro[b]){S.pend={key:key,desc:desc,b:+b};render();return;}if(!on&&!S.ini[b])S.ini[b]=Date.now();var was=blockDone(b);S.hechos[key]=!on;if(!on&&CRON)S.rest=segs(desc);if(!was&&blockDone(b)){S.fin[b]=Date.now();S.verFin=+b;S.rest=0;window.scrollTo(0,0);render();setTimeout(confeti,150);return;}render();}
 setInterval(function(){if(S.rest>0){S.rest--;var el=document.getElementById('restT');if(S.rest>0){if(el)el.textContent=Math.floor(S.rest/60)+':'+String(S.rest%60).padStart(2,'0');}else{var t=document.getElementById('restToast');if(t&&t.parentNode)t.parentNode.removeChild(t);}}},1000);
 
 function vAlim(){
@@ -278,6 +278,8 @@ function vAlimFin(){var t=S.verAlim,dd=D.alim.dias[t]||{comidas:[]},o=dd.objetiv
   h+='<div class="card" style="gap:14px"><span class="k">Tus macros de hoy vs tu objetivo</span>'+barraMacro('Proteína',s.p,o.p,'#6D3FD6')+barraMacro('Grasas',s.g,o.g,'#E0A526')+barraMacro('Carbos',s.c,o.c,'#1F8F80')+'</div>';
   h+='<button class="btn" onclick="S.verAlim=null;S.tab=\'inicio\';window.scrollTo(0,0);render()">Ir al inicio</button><button class="btn2" style="height:48px" onclick="S.verAlim=null;S.tipo=\''+t+'\';S.tab=\'alim\';window.scrollTo(0,0);render()">Ver mis comidas</button></div>';
   return h;}
+var CRON=true;try{CRON=localStorage.getItem('tb_cron')!=='0';}catch(e){}
+function toggleCron(){CRON=!CRON;if(!CRON)S.rest=0;try{localStorage.setItem('tb_cron',CRON?'1':'0');}catch(e){}render();}
 var VK=null,ABR=null,TOA=false,POPA=false,PK=null;
 function vistaKey(){if(S.verAlim)return{b:'alimfin'};if(S.verFin!=null)return{b:'fin'};if(S.com)return{b:'com'};if(S.tab==='entreno'&&S.tec)return{b:'tec'};
   if(S.tab==='entreno')return{b:'entreno',s:S.dia};if(S.tab==='alim'){var ts=D&&D.alim?Object.keys(D.alim.dias):[];return{b:'alim',s:ts.indexOf(S.tipo)};}return{b:S.tab};}
