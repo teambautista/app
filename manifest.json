@@ -1,0 +1,9 @@
+{
+  "name": "Team Bautista",
+  "short_name": "Team Bautista",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0F0D17",
+  "theme_color": "#0F0D17",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
