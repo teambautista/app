@@ -438,12 +438,14 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203025900';
+var BUILD='20261203030010';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersion();});
 // ===== Deslizar a los lados para cambiar de pestaña =====
 var SW=null,GOSW=null;
+function puedeDeslizar(el){if(!D||S.tec||S.com||S.eq||S.opc||S.pend||S.pendA||S.popC||S.verFin!=null||S.verAlim)return false;
+  for(var n=el;n&&n!==document.body;n=n.parentNode){if(n.nodeType!==1)continue;var t=n.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return false;if(n.classList&&(n.classList.contains('chips')||n.classList.contains('seg')||n.id==='restToast'))return false;}return true;}
 function capasSw(){return [].slice.call(document.querySelectorAll('#app > *')).filter(function(e){return e.tagName!=='NAV'&&e.id!=='restToast'&&e.id!=='popV';});}
 document.addEventListener('touchstart',function(e){if(e.touches.length!==1){SW=null;return;}var t=e.touches[0];if(t.clientX<24||t.clientX>window.innerWidth-24||!puedeDeslizar(e.target)){SW=null;return;}SW={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,dx:0,els:null};},{passive:true});
 document.addEventListener('touchmove',function(e){if(!SW)return;var t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
