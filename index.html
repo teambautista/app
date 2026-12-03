@@ -601,15 +601,16 @@ function ckAuto(){var hoy=D.hoyTxt,desde=addDias(hoy,-13),o={};
   o.ent=pe?escala10(he/pe):null;o.entP=pe?Math.round(he/pe*100):null;o.entTxt=he+' de '+pe+' entrenos';o.ali=pdA?escala10(hdA/pdA):null;o.aliP=pdA?Math.round(hdA/pdA*100):null;o.aliTxt=hdA+' de '+pdA+' días completos';
   var m={};(H.pasos||[]).forEach(function(x){m[x[0]]=numTxt(x[1]);});var pa=pasosAyer();if(pa)m[pa.fecha]=pa.pasos;var vp=Object.keys(m).filter(function(f){return f>=desde&&f<=hoy&&m[f]>0;}).map(function(f){return m[f];});
   o.pas=vp.length?Math.round(prom(vp)):null;o.pasTxt=vp.length?vp.length+' días registrados':'sin registros';var mp=metaPasos(),mt=mp?mp.min:0;o.obj=(o.pas!=null&&mt)?escala10(Math.min(1,o.pas/mt)):null;o.objP=o.obj!=null?Math.round(Math.min(1,o.pas/mt)*100):null;o.objTxt=mt?'meta '+fmt(mt)+' pasos':'';
+  var sp=suplPct(desde,hoy);o.sup=sp?sp.p:null;o.supTxt=sp?sp.t+' de '+sp.n+' tomas':'';
   o.car=pk?(hk<pk?'Realicé menos de lo pautado':hk>pk?'Realicé más de lo pautado':'Realicé lo pautado'):null;o.carTxt=pk?hk+' de '+pk+' sesiones':'';
   var ant=addDias(desde,-14),best={},prev={};(H.entrenos||[]).forEach(function(x){if(x[3]==='Cardio'||!x[5]||!x[6])return;var v=e1rm(Number(x[5]),Number(x[6]));if(x[0]>=desde){if(!best[x[3]]||v>best[x[3]])best[x[3]]=v;}else if(x[0]>=ant){if(!prev[x[3]]||v>prev[x[3]])prev[x[3]]=v;}});
   var tot=0,up=0;Object.keys(best).forEach(function(k){if(prev[k]){tot++;if(best[k]>prev[k]*1.005)up++;}});
   o.pro=tot?(up===0?'Ninguno':(up>5||(up>=3&&up/tot>=.6))?'En la mayoría':up<=2?'1-2 ejercicios':'3-5 ejercicios'):null;o.proTxt=tot?up+' de '+tot+' ejercicios':'';
   return o;}
-var CKD=[{k:'pesos',t:'Pesajes en ayunas',tipo:'pesos'},{k:'ent',t:'Entrenos completados',tipo:'pct'},{k:'ali',t:'Días que cumpliste tu alimentación',tipo:'pct'},{k:'pas',t:'Promedio de pasos diarios',tipo:'num'},{k:'obj',t:'Objetivo de pasos cumplido',tipo:'pct'},{k:'car',t:'Cardio',tipo:'opc',ops:['Realicé menos de lo pautado','Realicé lo pautado','Realicé más de lo pautado']},{k:'pro',t:'Ejercicios en los que progresaste',tipo:'opc',ops:['Ninguno','1-2 ejercicios','3-5 ejercicios','En la mayoría']}];
+var CKD=[{k:'pesos',t:'Pesajes en ayunas',tipo:'pesos'},{k:'ent',t:'Entrenos completados',tipo:'pct'},{k:'ali',t:'Días que cumpliste tu alimentación',tipo:'pct'},{k:'pas',t:'Promedio de pasos diarios',tipo:'num'},{k:'obj',t:'Objetivo de pasos cumplido',tipo:'pct'},{k:'car',t:'Cardio',tipo:'opc',ops:['Realicé menos de lo pautado','Realicé lo pautado','Realicé más de lo pautado']},{k:'pro',t:'Ejercicios en los que progresaste',tipo:'opc',ops:['Ninguno','1-2 ejercicios','3-5 ejercicios','En la mayoría']},{k:'sup',t:'Suplementos tomados',tipo:'num100'}];
 function ckVal(k,a){var e=CK.ed[k];return e?e.v:a[k];}
-function ckTxtVal(d,v,a){if(v==null||(d.tipo==='pesos'&&!v.length))return '—';if(d.tipo==='pesos')return r1x(prom(v))+' kg';if(d.tipo==='pct')return (a&&!CK.ed[d.k]&&a[d.k+'P']!=null&&a[d.k]===v?a[d.k+'P']:v*10)+'%';if(d.tipo==='num')return fmt(v);return v;}
-function ckSub(d,a){var e=CK.ed[d.k];if(e)return 'Corregido por ti';var m={pesos:a.nPes?(a.nPes+(a.nPes===1?' pesaje':' pesajes')+' en 14 días'):'sin pesajes',ent:a.entTxt,ali:a.aliTxt,pas:a.pasTxt,obj:a.objTxt,car:a.carTxt||'sin cardio pautado',pro:a.proTxt};return m[d.k]||'';}
+function ckTxtVal(d,v,a){if(v==null||(d.tipo==='pesos'&&!v.length))return '—';if(d.tipo==='pesos')return r1x(prom(v))+' kg';if(d.tipo==='pct')return (a&&!CK.ed[d.k]&&a[d.k+'P']!=null&&a[d.k]===v?a[d.k+'P']:v*10)+'%';if(d.tipo==='num')return fmt(v);if(d.tipo==='num100')return v+'%';return v;}
+function ckSub(d,a){var e=CK.ed[d.k];if(e)return 'Corregido por ti';var m={pesos:a.nPes?(a.nPes+(a.nPes===1?' pesaje':' pesajes')+' en 14 días'):'sin pesajes',ent:a.entTxt,ali:a.aliTxt,pas:a.pasTxt,obj:a.objTxt,car:a.carTxt||'sin cardio pautado',pro:a.proTxt,sup:a.supTxt};return m[d.k]||'';}
 // Preguntas por paso
 function ckPasos(){var et=String(D.perfil.etapa||'').toUpperCase(),def=et.indexOf('DEFINI')>=0,muj=/^(F|MUJ)/i.test(String(D.perfil.sexo||'').trim());
   var p2=[{h:'Entreno'},{k:'Comparado con hace 2 semanas',t:'Comparado con hace 2 semanas, tu rendimiento fue',tipo:'opc',ops:['Mucho mejor','Mejor','Igual','Peor','Mucho peor'],req:1},
@@ -669,11 +670,12 @@ function vCkPaso(){cargaCk();var n=S.ck,h='<div class="hdr"><div class="row"><im
   return h+'</div>';}
 function ckSalir(){S.ck=null;S.ckEd=null;S.ckFalta=null;S.ckErr=null;window.scrollTo(0,0);render();}
 function ckPaso1(){var a=ckAuto(),h='<span class="muted" style="font-size:13px;line-height:1.5;padding:0 2px">Esto lo llenó la app con lo que registraste en los últimos 14 días. Si algo no cuadra, corrígelo y cuéntale a tu coach qué pasó.</span>';
-  CKD.forEach(function(d,di){var v=ckVal(d.k,a),e=CK.ed[d.k],ab=S.ckEd===d.k;
+  CKD.forEach(function(d,di){if(d.k==='sup'&&!(D.supl||[]).length)return;var v=ckVal(d.k,a),e=CK.ed[d.k],ab=S.ckEd===d.k;
     h+='<div class="card" style="gap:10px'+(e?';border:1.5px solid #B9A4F5':'')+'"><div class="row"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:14px">'+esc(d.t)+'</span><span class="muted" style="font-size:11px'+(e?';color:#6D3FD6;font-weight:700':'')+'">'+esc(ckSub(d,a))+'</span></span><span style="display:flex;align-items:center;gap:10px"><b style="font-size:15px;text-align:right">'+esc(ckTxtVal(d,v,a))+'</b>'+(ab?'':'<button onclick="ckEdita(\''+d.k+'\')" style="border:0;background:#EDE8F8;color:#6D3FD6;border-radius:8px;height:30px;padding:0 10px;font-weight:700;font-size:12px">Editar</button>')+'</span></div>';
     if(ab){var tmp=S.ckTmp;
       if(d.tipo==='pesos'){h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">';for(var i=0;i<6;i++)h+='<input class="ckin" inputmode="decimal" placeholder="Pesaje '+(i+1)+'" value="'+esc(tmp.v[i]!=null?tmp.v[i]:'')+'" oninput="S.ckTmp.v['+i+']=this.value">';h+='</div>';}
       else if(d.tipo==='pct'){h+='<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">';for(var n=1;n<=10;n++)h+='<button class="chip ckc'+(tmp.v===n?' on':'')+'" style="height:38px;padding:0;font-size:13px" onclick="S.ckTmp.v='+n+';render()">'+(n*10)+'%</button>';h+='</div>';}
+      else if(d.tipo==='num100')h+='<input class="ckin" inputmode="numeric" placeholder="% de 0 a 100" value="'+esc(tmp.v!=null?tmp.v:'')+'" oninput="S.ckTmp.v=this.value">';
       else if(d.tipo==='num')h+='<input class="ckin" inputmode="numeric" placeholder="Ej. 8500" value="'+esc(tmp.v!=null?tmp.v:'')+'" oninput="S.ckTmp.v=this.value">';
       else h+='<div style="display:flex;flex-wrap:wrap;gap:8px">'+d.ops.map(function(o,oi){return '<button class="chip ckc'+(tmp.v===o?' on':'')+'" style="height:38px" onclick="S.ckTmp.v=CKD['+di+'].ops['+oi+'];render()">'+esc(o)+'</button>';}).join('')+'</div>';
       h+='<input class="ckin" placeholder="¿Qué pasó? Ej. no anoté 2 entrenos" value="'+esc(tmp.p||'')+'" oninput="S.ckTmp.p=this.value"><div style="display:flex;gap:8px">'+(e?'<button class="btn2" style="flex:1;height:42px" onclick="ckRevierte()">Usar lo de la app</button>':'<button class="btn2" style="flex:1;height:42px" onclick="S.ckEd=null;render()">Cancelar</button>')+'<button class="btn" style="flex:1;height:42px" onclick="ckGuardaEd()">Guardar</button></div>';}
@@ -682,6 +684,7 @@ function ckPaso1(){var a=ckAuto(),h='<span class="muted" style="font-size:13px;l
 function ckEdita(k){var a=ckAuto(),v=ckVal(k,a),e=CK.ed[k];S.ckEd=k;S.ckTmp={v:Array.isArray(v)?v.slice():v,p:e?e.p:''};render();}
 function ckGuardaEd(){var k=S.ckEd,d=CKD.filter(function(x){return x.k===k;})[0],t=S.ckTmp,v=t.v;
   if(d.tipo==='pesos')v=(v||[]).map(function(x){return numTxt(x);}).filter(function(x){return x>=30&&x<=300;});
+  if(d.tipo==='num100'){v=Math.round(numTxt(String(v||'').replace(/[^\d.]/g,'')));if(!(v>=0))v=null;else v=Math.min(100,v);}
   if(d.tipo==='num'){v=Math.round(numTxt(String(v||'').replace(/[^\d.]/g,'')));if(!(v>0))v=null;}
   if(!String(t.p||'').trim()){S.ckErr='Cuéntale a tu coach qué pasó con ese dato.';render();return;}
   CK.ed[k]={v:v,p:String(t.p).trim(),o:ckAuto()[k]};S.ckEd=null;S.ckErr=null;guardaCk();render();}
@@ -704,7 +707,7 @@ function ckEnviar(){if(S.ckEnv||!ckValida())return;var a=ckAuto(),r={},cor=[];
   CKD.forEach(function(d){var e=CK.ed[d.k];if(e)cor.push(d.t+': '+ckTxtVal(d,e.o,a)+' → '+ckTxtVal(d,e.v,a)+' ('+e.p+')');});
   ckPasos().forEach(function(qs){(qs||[]).forEach(function(q){if(q.h)return;var v=CK.r[q.k];if(v==null)return;if(q.tipo==='multi'){var s=(v.s||[]).join(', ');r[q.k]=s+(v.d&&s!==q.sol?': '+v.d:'');}else r[q.k]=v;});});
   if(!/^(F|MUJ)/i.test(String(D.perfil.sexo||'').trim()))r['Fase del ciclo menstrual']='No aplica';
-  r['Declaro que he completado']='Entendido y confirmo';r['Datos corregidos']=cor.join(' | ');CKL.forEach(function(l){r['Foto '+l[0]]=(CK.fotos[l[0]]||{}).url||'';});
+  r['Declaro que he completado']='Entendido y confirmo';r['Datos corregidos']=cor.join(' | ');if((D.supl||[]).length){var vs=ckVal('sup',a);r['% suplementos']=vs==null?'':vs;}CKL.forEach(function(l){r['Foto '+l[0]]=(CK.fotos[l[0]]||{}).url||'';});
   S.ckEnv=1;S.ckErr=null;render();
   var fin=function(){CK.enviado=true;CK.fEnv=D.hoyTxt;CK.paso=0;guardaCk();H.checkins=(H.checkins||[]).concat([[D.hoyTxt,ps.length?r1x(prom(ps)):null]]);S.ckEnv=0;S.ck=null;S.popK=1;window.scrollTo(0,0);render();setTimeout(confeti,150);};
   if(DEMO){fin();return;}
@@ -746,6 +749,10 @@ var ORD_MOM=['Al despertar','Pre-entreno','Con comida 1','Con comida 2','Con com
 function nomSup(n){return String(n||'').replace(/\s*\([^)]*\)\s*$/,'');}
 function dosisSup(r){var d=String(r[1]||'').trim(),u=String(r[2]||'').trim();return d?(d+(u?' '+u:'')):'';}
 function entrenaDia(i){var s=D.entreno.semana[i]||{};return bloquePorNombre(s.entreno)>=0;}
+function suplDia(f){var i=(new Date(f+'T12:00:00').getDay()+6)%7,ent=entrenaDia(i);return (D.supl||[]).filter(function(r){var d=String(r[4]||'Todos').toLowerCase();if(d.indexOf('entreno')>=0)return ent;if(d.indexOf('descanso')>=0)return !ent;return true;});}
+function suplPct(desde,hasta){if(!(D.supl||[]).length)return null;var n=0,t=0,tom={};(H.supl||[]).forEach(function(x){tom[x[0]+'|'+normEj(x[1])]=1;});
+  for(var f=desde;f<=hasta;f=addDias(f,1)){suplDia(f).forEach(function(r){n++;var k=normEj(nomSup(r[0]));if(f===D.hoyTxt){var ix=(D.supl||[]).indexOf(r);if((S.supl||{})[ix])t++;}else if(tom[f+'|'+k])t++;});}
+  return n?{p:Math.round(t/n*100),t:t,n:n}:null;}
 function suplHoy(){var ent=entrenaDia(hoyIdx());return (D.supl||[]).map(function(r,i){return {i:i,n:nomSup(r[0]),d:dosisSup(r),m:r[3]||'Cualquier hora',dias:String(r[4]||'Todos'),nota:r[5]||''};})
   .filter(function(x){var d=x.dias.toLowerCase();if(d.indexOf('entreno')>=0)return ent;if(d.indexOf('descanso')>=0)return !ent;return true;})
   .sort(function(a,b){var ia=ORD_MOM.indexOf(a.m),ib=ORD_MOM.indexOf(b.m);return (ia<0?99:ia)-(ib<0?99:ib)||a.i-b.i;});}
@@ -791,7 +798,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203190311';
+var BUILD='20261203190600';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
