@@ -14,6 +14,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#F6F4FA;font-family:Inter,sans-serif;color:#0F0D17;-webkit-tap-highlight-color:transparent}
 button{font:inherit;cursor:pointer}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none;pointer-events:none}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
 .hdr{background:#0F0D17;padding:20px 20px 22px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;z-index:20;box-shadow:0 6px 16px rgba(15,13,23,.18)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -472,7 +475,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203030943';
+var BUILD='20261203031257';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersion();});
