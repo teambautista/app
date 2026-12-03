@@ -284,7 +284,7 @@ function vComentario(){var o=S.com;
   return h;}
 
 function guardaLocal(){try{if(!D||DEMO)return;localStorage.setItem('tb_'+CLAVE,JSON.stringify({f:D.hoyTxt,h:S.hechos,kg:S.kg,rp:S.rp,c:S.comidas,cb:S.cambios,cd:S.cardio,dia:S.dia,ab:S.abierto,tab:S.tab,i:S.ini,fn:S.fin,ok:S.okOtro}));}catch(e){}}
-function cargaLocal(){try{var x=JSON.parse(localStorage.getItem('tb_'+CLAVE)||'null');if(x&&x.f&&x.f!==D.hoyTxt)archiva(x);if(x&&x.f===D.hoyTxt){S.hechos=x.h||{};S.kg=x.kg||{};S.rp=x.rp||{};S.comidas=x.c||{};S.cambios=x.cb||{};S.cardio=x.cd||{};S.ini=x.i||{};S.fin=x.fn||{};S.okOtro=x.ok||{};if(x.dia!=null)S.dia=x.dia;if(x.ab!=null)S.abierto=x.ab;if(x.tab==='entreno'&&Object.keys(S.hechos).some(function(k){return S.hechos[k];}))S.tab='entreno';}}catch(e){}}
+function cargaLocal(){try{var x=JSON.parse(localStorage.getItem('tb_'+CLAVE)||'null');if(x&&x.f&&x.f!==D.hoyTxt)archiva(x);if(x&&x.f===D.hoyTxt){S.hechos=x.h||{};S.kg=x.kg||{};S.rp=x.rp||{};S.comidas=x.c||{};S.cambios=x.cb||{};S.cardio=x.cd||{};S.ini=x.i||{};S.fin=x.fn||{};S.okOtro=x.ok||{};if(x.dia!=null)S.dia=x.dia;if(x.ab!=null)S.abierto=x.ab;}}catch(e){}}
 function blockDone(b){var bl=D.entreno.bloques[b],t=0,d=0;bl.ejercicios.forEach(function(e,i){for(var k=0;k<e.series;k++){t++;if(S.hechos[b+'-'+i+'-'+k])d++;}});return t>0&&d===t;}
 function numTxt(s){var n=parseFloat(String(s||'').replace(',','.'));return isNaN(n)?0:n;}
 function statsBloque(b){var bl=D.entreno.bloques[b],ser=0,kg=0,best=null;
@@ -477,7 +477,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203041916';
+var BUILD='20261203042207';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersion();});
