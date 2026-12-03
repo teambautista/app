@@ -594,7 +594,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203045832';
+var BUILD='20261203050200';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
@@ -612,19 +612,23 @@ function prevSw(tab){var pv=document.getElementById('swPrev');if(pv&&pv.getAttri
   var y=POS[tab]||0;if(y){[].slice.call(pv.firstChild.children).forEach(function(c){if(!c.classList.contains('hdr'))c.style.transform='translateY('+(-y)+'px)';});}
   document.body.appendChild(pv);try{var cc=pv.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}return pv;}
 function mueveSw(dx,trans){var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf(S.tab),j=dx<0?i+1:i-1,tab=(j>=0&&j<ORDEN.length)?ORDEN[j]:null;
-  SW_ELS.forEach(function(el){el.style.transition=trans||'none';el.style.transform='translateX('+dx+'px)';});
-  var pv=prevSw(dx===0?null:tab);if(pv){pv.style.transition=trans||'none';pv.style.transform='translateX('+(dx<0?W+dx:-W+dx)+'px)';}}
-var SW_ELS=[];
+  SW_ELS.forEach(function(el){el.style.transition=trans||'none';el.style.transform='translate3d('+dx+'px,0,0)';});
+  var pv=prevSw(dx===0?null:tab);if(pv){pv.style.transition=trans||'none';pv.style.transform='translate3d('+(dx<0?W+dx:-W+dx)+'px,0,0)';}}
+var SW_ELS=[],SW_RAF=0,SW_V=0,SW_LX=0,SW_LT=0;
 document.addEventListener('touchmove',function(e){if(!SW)return;var t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
-  if(!SW.lock){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5){SW.lock='h';SW_ELS=capasSw();}else if(Math.abs(dy)>10){SW=null;return;}else return;}
-  var i=ORDEN.indexOf(S.tab),borde=(dx>0&&i<=0)||(dx<0&&i>=ORDEN.length-1);SW.dx=borde?dx*.25:dx;mueveSw(SW.dx);},{passive:true});
-function limpiaSw(){SW_ELS.forEach(function(el){el.style.transition='';el.style.transform='';});SW_ELS=[];var pv=document.getElementById('swPrev');if(pv)pv.remove();}
-function finSw(){var sw=SW;SW=null;if(!sw||sw.lock!=='h')return;var W=Math.min(window.innerWidth,480),dt=Date.now()-sw.t,i=ORDEN.indexOf(S.tab),j=sw.dx<0?i+1:i-1,vel=Math.abs(sw.dx)/Math.max(1,dt);
-  var ok=i>=0&&j>=0&&j<ORDEN.length&&(Math.abs(sw.dx)>W*.25||(vel>.5&&Math.abs(sw.dx)>40));
-  if(!ok){mueveSw(0,'transform .2s ease');var pv=document.getElementById('swPrev');if(pv){pv.style.transition='transform .2s ease';pv.style.transform='translateX('+(sw.dx<0?W:-W)+'px)';}setTimeout(limpiaSw,210);return;}
-  var dir=sw.dx<0?-1:1,tr='transform .22s cubic-bezier(.2,.8,.2,1)';SW_ELS.forEach(function(el){el.style.transition=tr;el.style.transform='translateX('+(dir*W)+'px)';});
-  var pv=document.getElementById('swPrev');if(pv){pv.style.transition=tr;pv.style.transform='translateX(0)';}
-  setTimeout(function(){GOSW='nada';SW_ELS=[];go(ORDEN[j]);var p=document.getElementById('swPrev');if(p)p.remove();},220);}
+  if(!SW.lock){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){SW.lock='h';SW.x=t.clientX-(dx>0?1:-1);dx=t.clientX-SW.x;SW_ELS=capasSw();SW_ELS.forEach(function(el){el.style.willChange='transform';});SW_LX=t.clientX;SW_LT=Date.now();SW_V=0;}else if(Math.abs(dy)>8){SW=null;return;}else return;}
+  if(e.cancelable)e.preventDefault();
+  var now=Date.now();if(now>SW_LT){SW_V=.7*SW_V+.3*((t.clientX-SW_LX)/(now-SW_LT));SW_LX=t.clientX;SW_LT=now;}
+  var i=ORDEN.indexOf(S.tab),borde=(dx>0&&i<=0)||(dx<0&&i>=ORDEN.length-1);SW.dx=borde?dx/(1+Math.abs(dx)/120)*.6:dx;
+  if(!SW_RAF)SW_RAF=requestAnimationFrame(function(){SW_RAF=0;if(SW)mueveSw(SW.dx);});},{passive:false});
+function limpiaSw(){SW_ELS.forEach(function(el){el.style.transition='';el.style.transform='';el.style.willChange='';});SW_ELS=[];var pv=document.getElementById('swPrev');if(pv)pv.remove();}
+function finSw(){var sw=SW;SW=null;if(SW_RAF){cancelAnimationFrame(SW_RAF);SW_RAF=0;}if(!sw||sw.lock!=='h')return;var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf(S.tab),j=sw.dx<0?i+1:i-1,v=SW_V;
+  var ok=i>=0&&j>=0&&j<ORDEN.length&&(Math.abs(sw.dx)>W*.3||(Math.abs(v)>.35&&(v<0)===(sw.dx<0)&&Math.abs(sw.dx)>24));
+  var ease='cubic-bezier(.22,.61,.36,1)';
+  if(!ok){var d0=Math.round(Math.min(260,Math.max(160,Math.abs(sw.dx)*.9)));mueveSw(sw.dx,'none');requestAnimationFrame(function(){SW_ELS.forEach(function(el){el.style.transition='transform '+d0+'ms '+ease;el.style.transform='translate3d(0,0,0)';});var pv=document.getElementById('swPrev');if(pv){pv.style.transition='transform '+d0+'ms '+ease;pv.style.transform='translate3d('+(sw.dx<0?W:-W)+'px,0,0)';}});setTimeout(limpiaSw,d0+20);return;}
+  var dir=sw.dx<0?-1:1,rest=W-Math.abs(sw.dx),dur=Math.round(Math.min(300,Math.max(140,rest/Math.max(.9,Math.abs(v)*1.1)))),tr='transform '+dur+'ms '+ease;
+  mueveSw(sw.dx,'none');requestAnimationFrame(function(){SW_ELS.forEach(function(el){el.style.transition=tr;el.style.transform='translate3d('+(dir*W)+'px,0,0)';});var pv=document.getElementById('swPrev');if(pv){pv.style.transition=tr;pv.style.transform='translate3d(0,0,0)';}});
+  setTimeout(function(){GOSW='nada';SW_ELS=[];go(ORDEN[j]);var p=document.getElementById('swPrev');if(p)p.remove();},dur+10);}
 document.addEventListener('touchend',finSw,{passive:true});
 document.addEventListener('touchcancel',finSw,{passive:true});
 // ===== Botón / gesto de atrás del celular =====
