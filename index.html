@@ -107,7 +107,7 @@ function header(extraRight,title,sub){return '<div class="hdr"><div class="row">
 function nav(){var t=[['inicio','Inicio'],['entreno','Entreno'],['alim','Alimentación'],['prog','Progreso']];return '<nav class="nav">'+t.map(function(x){var on=S.tab===x[0];return '<button class="'+(on?'on':'')+'" onclick="go(\''+x[0]+'\')">'+svg(ICON[x[0]],on?'#6D3FD6':'#5B5668')+x[1]+'</button>';}).join('')+'</nav>';}
 var POS={};
 function go(t){var det=S.tec||S.com||S.eq||S.opc||S.verFin!=null||S.verAlim;if(!det)POS[S.tab]=window.pageYOffset||0;var y=t===S.tab?0:(POS[t]||0);if(t==='alim'&&D&&D.alim)S.tipo=tipoHoy();S.tab=t;S.tec=null;S.com=null;S.eq=null;S.opc=null;S.verFin=null;S.verAlim=null;window.scrollTo(0,0);render();if(y)irY(y);}
-function pillEtapa(){var p=D.perfil;return '<span class="pill">'+esc((p.etapa||'').charAt(0)+(p.etapa||'').slice(1).toLowerCase())+(p.meso?' · Meso '+esc(p.meso):'')+'</span>';}
+function pillEtapa(){var p=D.perfil;return '<span class="pill">'+esc((p.etapa||'').charAt(0)+(p.etapa||'').slice(1).toLowerCase())+(p.meso?' · Mesociclo '+esc(p.meso):'')+'</span>';}
 function fechaLarga(){var d=new Date(D.hoyTxt+'T12:00:00');var s=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}
 
 function anilloH(pct,col,bg,lab,tit,sub){var sz=84,sw=10,r=(sz-sw)/2,C=2*Math.PI*r;pct=Math.max(0,Math.min(1,pct||0));
@@ -202,7 +202,7 @@ function vEntreno(){
   var cur=dias.filter(function(d){return d.i===S.dia;})[0],bl=D.entreno.bloques[cur.b];
   var tot=0,done=0;bl.ejercicios.forEach(function(e,i){for(var k=0;k<e.series;k++){tot++;if(S.hechos[cur.b+'-'+i+'-'+k])done++;}});
   var pct=tot?Math.round(done/tot*100):0,C=2*Math.PI*27;
-  var h='<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista"><div style="display:flex;gap:6px;align-items:center">'+(D.perfil.micro?'<span class="pill">Micro '+esc(D.perfil.micro)+' de 4</span>':'')+'</div></div>';
+  var h='<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista"><div style="display:flex;gap:6px;align-items:center">'+(D.perfil.micro?'<span class="pill">Microciclo '+esc(D.perfil.micro)+' de 4</span>':'')+'</div></div>';
   var chipsH='<div class="chips" style="flex:1;min-width:0;padding:0">'+dias.map(function(d){return '<button class="chip'+(d.i===S.dia?' on':'')+'" onclick="S.dia='+d.i+';S.abierto=0;render()">'+esc(cap(d.dia).slice(0,3))+' · '+esc(cap(d.nombre))+'</button>';}).join('')+'</div>';
   h+='<div style="display:flex;align-items:center;gap:12px"><h1 style="font-size:18px;white-space:nowrap;flex-shrink:0">Tu entrenamiento</h1>'+chipsH+'</div></div>';
   var cronB='<button class="cron" role="switch" aria-checked="'+CRON+'" aria-label="Cronómetro de descanso" onclick="toggleCron()" style="display:flex;align-items:center;gap:5px;background:'+(CRON?'#6D3FD6':'#fff')+';border-color:'+(CRON?'#6D3FD6':'#D9D2EA')+';color:'+(CRON?'#fff':'#6D3FD6')+'">'+svg('M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',CRON?'#fff':'#6D3FD6',13)+'Cronómetro '+(CRON?'on':'off')+'</button>';
@@ -477,7 +477,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203042207';
+var BUILD='20261203042412';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersion();});
