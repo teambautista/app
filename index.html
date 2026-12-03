@@ -204,9 +204,9 @@ function vEntreno(){
   var pct=tot?Math.round(done/tot*100):0,C=2*Math.PI*27;
   var h='<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista"><div style="display:flex;gap:6px;align-items:center">'+(D.perfil.micro?'<span class="pill">Micro '+esc(D.perfil.micro)+' de 4</span>':'')+'</div></div>';
   var chipsH='<div class="chips claro">'+dias.map(function(d){return '<button class="chip'+(d.i===S.dia?' on':'')+'" onclick="S.dia='+d.i+';S.abierto=0;render()">'+esc(cap(d.dia).slice(0,3))+' · '+esc(cap(d.nombre))+'</button>';}).join('')+'</div>';
-  h+='<h1>'+esc(cap(bl.titulo))+'</h1></div>';
+  h+='<h1 style="font-size:18px;white-space:nowrap">Tu entrenamiento</h1></div>';
   var cronB='<button class="cron" role="switch" aria-checked="'+CRON+'" aria-label="Cronómetro de descanso" onclick="toggleCron()" style="display:flex;align-items:center;gap:5px;background:'+(CRON?'#6D3FD6':'#fff')+';border-color:'+(CRON?'#6D3FD6':'#D9D2EA')+';color:'+(CRON?'#fff':'#6D3FD6')+'">'+svg('M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',CRON?'#fff':'#6D3FD6',13)+'Cronómetro '+(CRON?'on':'off')+'</button>';
-  var avance='<div class="card" style="flex-direction:row;align-items:center;gap:14px;padding:14px 16px"><div style="position:relative;width:60px;height:60px;flex-shrink:0"><svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#EDE8F8" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#6D3FD6" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><span class="big" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px">'+pct+'%</span></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Tu avance de hoy</span><span class="muted" style="font-size:12px">'+esc(cap(cur.dia))+'</span></div>'+cronB+'</div>';
+  var avance='<div class="card" style="flex-direction:row;align-items:center;gap:14px;padding:14px 16px"><div style="position:relative;width:60px;height:60px;flex-shrink:0"><svg width="60" height="60" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#EDE8F8" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#6D3FD6" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><span class="big" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px">'+pct+'%</span></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Tu avance de hoy</span><span class="muted" style="font-size:12px">'+esc(cap(cur.dia))+' · '+esc(cap(bl.titulo))+'</span></div>'+cronB+'</div>';
   h+=chipsH;h+='<div class="body">'+avance;
   bl.ejercicios.forEach(function(e,i){
     var d=0;for(var k=0;k<e.series;k++)if(S.hechos[cur.b+'-'+i+'-'+k])d++;
@@ -477,7 +477,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203031911';
+var BUILD='20261203032311';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersion();});
