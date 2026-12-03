@@ -47,7 +47,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .badge{width:30px;height:30px;flex-shrink:0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;background:#EDE8F8;color:#6D3FD6}
 .badge.done{background:#2E9E6B;color:#fff}
 .tag{font-size:10px;font-weight:700;letter-spacing:.04em;color:#6D3FD6;background:#EDE8F8;border-radius:6px;padding:4px 6px;max-width:96px;text-align:center}
-.sets{padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}
+.sets{padding:14px 16px 14px;display:flex;flex-direction:column;gap:8px}
 .sg{display:grid;grid-template-columns:44px 1fr 1fr 48px;gap:8px;align-items:center}
 .sg input{width:100%;height:44px;border:1px solid #E4DFEE;border-radius:10px;text-align:center;font:600 15px Inter,sans-serif;color:#0F0D17;background:#fff}
 .ck{width:48px;height:44px;border-radius:10px;border:0;background:#EDE8F8;display:flex;align-items:center;justify-content:center}
@@ -798,7 +798,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203191523';
+var BUILD='20261203191807';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
