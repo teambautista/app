@@ -30,6 +30,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .btn2{height:40px;border:1.5px solid #E4DFEE;border-radius:12px;background:#fff;color:#0F0D17;font-weight:700;font-size:13px;padding:0 12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none;height:0}
 .chip{flex-shrink:0;height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #4A4166;background:transparent;color:#EDE8F8;font-weight:600;font-size:13px}
+.chips.claro{padding:16px 16px 2px;scroll-padding:16px}.chips.claro .chip{border-color:#E4DFEE;background:#fff;color:#0F0D17}.chips.claro .chip.on{border-color:#6D3FD6;background:#6D3FD6;color:#fff}
 .chip.on{background:#6D3FD6;border-color:#6D3FD6;color:#fff}
 .seg{display:flex;background:#1E1A2B;border-radius:12px;padding:3px}
 .seg button{height:38px;padding:0 12px;border:0;border-radius:9px;font-weight:600;font-size:13px;background:transparent;color:#fff}
@@ -129,9 +130,9 @@ function vEntreno(){
   var tot=0,done=0;bl.ejercicios.forEach(function(e,i){for(var k=0;k<e.series;k++){tot++;if(S.hechos[cur.b+'-'+i+'-'+k])done++;}});
   var pct=tot?Math.round(done/tot*100):0,C=2*Math.PI*27;
   var h='<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista"><div style="display:flex;gap:6px;align-items:center">'+(D.perfil.micro?'<span class="pill">Micro '+esc(D.perfil.micro)+' de 4</span>':'')+'<button class="pill" role="switch" aria-checked="'+CRON+'" aria-label="Cronómetro de descanso" onclick="toggleCron()" style="display:flex;align-items:center;gap:5px;background:'+(CRON?'#6D3FD6':'transparent')+';border-color:'+(CRON?'#6D3FD6':'#4A4166')+';color:'+(CRON?'#fff':'#B9A4F5')+'">'+svg('M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',CRON?'#fff':'#B9A4F5',13)+'Cronómetro '+(CRON?'on':'off')+'</button></div></div>';
-  h+='<div class="chips">'+dias.map(function(d){return '<button class="chip'+(d.i===S.dia?' on':'')+'" onclick="S.dia='+d.i+';S.abierto=0;render()">'+esc(cap(d.dia).slice(0,3))+' · '+esc(cap(d.nombre))+'</button>';}).join('')+'</div>';
+  var chipsH='<div class="chips claro">'+dias.map(function(d){return '<button class="chip'+(d.i===S.dia?' on':'')+'" onclick="S.dia='+d.i+';S.abierto=0;render()">'+esc(cap(d.dia).slice(0,3))+' · '+esc(cap(d.nombre))+'</button>';}).join('')+'</div>';
   h+='<div class="row"><div style="display:flex;flex-direction:column;gap:2px"><span class="k kl">'+esc(cur.dia)+' · '+bl.ejercicios.length+' ejercicios</span><h1>'+esc(cap(bl.titulo))+'</h1><span style="font-size:12px;color:#EDE8F8">'+done+' de '+tot+' series</span></div><div style="position:relative;width:64px;height:64px;flex-shrink:0"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#2A2440" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#B9A4F5" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><span class="big" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff">'+pct+'%</span></div></div></div>';
-  h+='<div class="body">';
+  h+=chipsH;h+='<div class="body">';
   bl.ejercicios.forEach(function(e,i){
     var d=0;for(var k=0;k<e.series;k++)if(S.hechos[cur.b+'-'+i+'-'+k])d++;
     var comp=e.series&&d===e.series,op=S.abierto===i;
