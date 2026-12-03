@@ -106,7 +106,7 @@ function tipoHoy(){var s=D.alim.semana[hoyIdx()];var t=s?s.tipo:'ENTRENO';return
 function header(extraRight,title,sub){return '<div class="hdr"><div class="row"><img class="logo" src="'+LOGO+'" alt="Team Bautista">'+(extraRight||'')+'</div>'+(sub?'<span class="k kl">'+sub+'</span>':'')+(title?'<h1>'+title+'</h1>':'')+'</div>';}
 function nav(){var t=[['inicio','Inicio'],['entreno','Entreno'],['alim','Alimentación'],['prog','Progreso']];return '<nav class="nav">'+t.map(function(x){var on=S.tab===x[0];return '<button class="'+(on?'on':'')+'" onclick="go(\''+x[0]+'\')">'+svg(ICON[x[0]],on?'#6D3FD6':'#5B5668')+x[1]+'</button>';}).join('')+'</nav>';}
 var POS={};
-function go(t){var det=S.tec||S.com||S.eq||S.opc||S.verFin!=null||S.verAlim;if(!det)POS[S.tab]=window.pageYOffset||0;var y=t===S.tab?0:(POS[t]||0);if(t==='alim'&&D&&D.alim)S.tipo=tipoHoy();S.tab=t;S.tec=null;S.com=null;S.eq=null;S.opc=null;S.verFin=null;S.verAlim=null;window.scrollTo(0,0);render();if(y)irY(y);}
+function go(t){var det=S.tec||S.com||S.eq||S.opc||S.lib||S.verFin!=null||S.verAlim;if(!det)POS[S.tab]=window.pageYOffset||0;var y=t===S.tab?0:(POS[t]||0);if(t==='alim'&&D&&D.alim)S.tipo=tipoHoy();S.tab=t;S.tec=null;S.com=null;S.eq=null;S.opc=null;S.lib=null;S.verFin=null;S.verAlim=null;window.scrollTo(0,0);render();if(y)irY(y);}
 function pillEtapa(){var p=D.perfil;return '<span class="pill">'+esc((p.etapa||'').charAt(0)+(p.etapa||'').slice(1).toLowerCase())+(p.meso?' · Mesociclo '+esc(p.meso):'')+'</span>';}
 function fechaLarga(){var d=new Date(D.hoyTxt+'T12:00:00');var s=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}
 
@@ -269,6 +269,7 @@ function vAlim(){
   if(!dd.comidas.length)h+='<div class="card">Tu coach todavía no carga las comidas de este día.</div>';
   dd.comidas.forEach(function(c,i){var on=!!S.comidas[S.tipo+i];
     h+='<div class="card" id="co'+i+'" style="opacity:'+(on?.45:1)+';transition:opacity .2s"><div class="row"><div style="display:flex;flex-direction:column;gap:2px"><span class="big" style="font-size:15px;font-weight:700">'+esc(c.nombre)+'</span><span class="muted" style="font-size:12px">'+fmt(c.kcal)+' kcal · P '+c.p+' · G '+c.g+' · C '+c.c+'</span></div><button class="btn2" style="background:'+(on?'#2E9E6B':'#EDE8F8')+';color:'+(on?'#fff':'#6D3FD6')+';border:0" data-m="'+S.tipo+i+'" onclick="marcaComida(\''+S.tipo+'\','+i+')">'+(on?'Hecha ✓':'Marcar')+'</button></div><div style="border-top:1px solid #EDE8F8">'+c.alimentos.map(lineaAlim).join('')+'</div><div style="display:grid;grid-template-columns:'+((D.catAlim||[]).length?'1fr 1fr':'1fr')+';gap:8px"><button class="btn2" style="display:flex;align-items:center;justify-content:center;gap:6px" onclick="abreCom(\'co\',\''+S.tipo+'\','+i+')">'+svg('M4 5h16v11H9l-5 4z','#0F0D17',15)+'Comentario</button>'+((D.catAlim||[]).length?'<button class="btn2" style="color:#6D3FD6;border-color:#B9A4F5;display:flex;align-items:center;justify-content:center;gap:6px" onclick="abreEq(\''+S.tipo+'\','+i+')">'+svg('M7 7h13l-4-4M17 17H4l4 4','#6D3FD6',15)+'Equivalencias</button>':'')+'</div></div>';});
+  if((D.libres||[]).length)h+='<button class="card" onclick="abreLib()" style="border:0;width:100%;color:#0F0D17;flex-direction:row;align-items:center;gap:12px;text-align:left"><span style="width:44px;height:44px;border-radius:14px;background:#EDE8F8;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+svg('M6 3h12l-1 6H7zM8 9v12h8V9M10 13h4','#6D3FD6',22)+'</span><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-weight:700;font-size:15px">Libres y condimentos</span><span style="display:flex;gap:6px;align-items:center;font-size:12px;color:#5B5668"><span style="width:8px;height:8px;border-radius:4px;background:#2E9E6B"></span><span style="width:8px;height:8px;border-radius:4px;background:#E0A526"></span><span style="width:8px;height:8px;border-radius:4px;background:#D64545"></span>Salsas, aderezos, bebidas y productos 0</span></span>'+svg('M9 6l6 6-6 6','#6D3FD6',18)+'</button>';
   h+='<div class="beta">Tus comidas marcadas de hoy se guardan en este celular.</div></div>';
   return h;
 }
@@ -480,7 +481,7 @@ function vAlimFin(){var t=S.verAlim,dd=D.alim.dias[t]||{comidas:[]},o=dd.objetiv
 var CRON=true;try{CRON=localStorage.getItem('tb_cron')!=='0';}catch(e){}
 function toggleCron(){CRON=!CRON;if(!CRON)S.rest=0;try{localStorage.setItem('tb_cron',CRON?'1':'0');}catch(e){}render();}
 var VK=null,ABR=null,TOA=false,POPA=false,PK=null;
-function vistaKey(){if(S.com)return{b:'com'};if(S.tab==='entreno'&&S.tec)return{b:'tec'};if(S.tab==='alim'&&S.opc)return{b:'eq',s:2};if(S.tab==='alim'&&S.eq)return{b:'eq',s:S.eq.f==null?0:1};
+function vistaKey(){if(S.com)return{b:'com'};if(S.tab==='entreno'&&S.tec)return{b:'tec'};if(S.tab==='alim'&&S.opc)return{b:'eq',s:2};if(S.tab==='alim'&&S.lib)return{b:'eq',s:3};if(S.tab==='alim'&&S.eq)return{b:'eq',s:S.eq.f==null?0:1};
   if(S.tab==='entreno')return{b:'entreno',s:S.dia};if(S.tab==='alim'){var ts=D&&D.alim?Object.keys(D.alim.dias):[];return{b:'alim',s:ts.indexOf(S.tipo)};}if(S.tab==='prog')return{b:'prog',s:['res','peso','fza','pasos','cardio'].indexOf(S.progTab||'res')};return{b:S.tab};}
 var ORDEN=['inicio','entreno','alim','prog'];
 function eligeAnim(a,n){if(!a)return null;if(a.b===n.b){if(n.s!=null&&a.s!=null&&n.s!==a.s)return n.s>a.s?'der':'izq';return null;}
@@ -552,6 +553,22 @@ function vEquiv(){var e=S.eq,c=D.alim.dias[e.t].comidas[e.i],paso2=e.f!=null,a=p
   rl.lista.forEach(function(x){var pos=e.sel.indexOf(x.k),on=pos>=0,y=on&&e.div?itemPara(a,x.k,fracDe(e,pos)):x;
     h+='<div class="card" data-k="'+esc(x.k)+'" onclick="tocaEq(this.getAttribute(\'data-k\'))" style="cursor:pointer;gap:10px;'+(on?'border:2px solid #6D3FD6;':'')+'"><div class="row" style="align-items:flex-start"><span style="font-weight:600;font-size:15px;flex:1">'+(on&&e.div?(pos+1)+'. ':'')+esc(x.n)+'</span><b class="big" style="color:#6D3FD6;font-size:16px;white-space:nowrap">'+esc(y.q)+'</b></div>'+(e.div?'':'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:600">'+dm('kcal',x.dk,true)+dm('P',x.p-a.p)+dm('G',x.g-a.g)+dm('C',x.c-a.c)+'</div>')+(on&&!e.div?'<button class="btn" onclick="event.stopPropagation();usarEq()">Usar este cambio solo hoy</button>':'')+'</div>';});
   h+='<div class="beta">'+(e.div?'La cantidad de cada opción es la que le toca según el reparto.':'Los números en gris son casi iguales a tu plan. Naranja es más y verde azulado es menos.')+'</div></div>';return h;}
+// ===== Libres y condimentos =====
+var COLLIB={Verde:['#2E9E6B','#E6F5EE','#1E6B49','Libres'],Amarillo:['#E0A526','#FBF1DC','#8A5E0B','Con medida'],Rojo:['#D64545','#FBE0E0','#A32D2D','Cuentan como comida']};
+function abreLib(){S.yAlim=window.pageYOffset||0;S.lib={q:'',f:''};window.scrollTo(0,0);render();}
+function cierraLib(){S.lib=null;render();volverAlim();}
+function normB(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function listaLib(){var L=D.libres||[],q=normB(S.lib.q),f=S.lib.f,cats=[],por={};
+  L.forEach(function(r){if(f&&r[2]!==f)return;if(q&&normB(r[1]+' '+r[0]+' '+r[4]).indexOf(q)<0)return;if(!por[r[0]]){por[r[0]]=[];cats.push(r[0]);}por[r[0]].push(r);});
+  if(!cats.length)return '<div class="card"><span class="muted" style="font-size:13px;line-height:1.5">No encontramos "'+esc(S.lib.q)+'". Si no está en la lista, pregúntale a tu coach o mándale un comentario.</span></div>';
+  return cats.map(function(c){return '<div class="card" style="gap:0;padding:14px 16px"><span class="k" style="margin-bottom:4px">'+esc(c)+'</span>'+por[c].map(function(r){var col=COLLIB[r[2]]||COLLIB.Amarillo;return '<div style="display:flex;gap:10px;padding:10px 0;border-top:1px solid #F6F4FA;align-items:flex-start"><span style="width:10px;height:10px;border-radius:5px;background:'+col[0]+';margin-top:5px;flex-shrink:0"></span><div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:14px;font-weight:600;line-height:1.3">'+esc(r[1])+'</span>'+(r[4]?'<span class="muted" style="font-size:12px;line-height:1.4">'+esc(r[4])+'</span>':'')+'</div><span style="font-size:11px;font-weight:700;border-radius:6px;padding:4px 7px;white-space:nowrap;color:'+col[2]+';background:'+col[1]+'">'+esc(r[3]||r[2])+'</span></div>';}).join('')+'</div>';}).join('');}
+function buscaLib(v){S.lib.q=v;var el=document.getElementById('libLista');if(el)el.innerHTML=listaLib();}
+function vLibres(){var f=S.lib.f;
+  var h=hdrEq('Alimentación','Libres y condimentos','',false).replace("onclick=\"cierraEq()\"","onclick=\"cierraLib()\"")+'<div class="body">';
+  h+='<div class="card" style="gap:10px"><span style="font-size:13px;line-height:1.5">Lo que puedes usar para dar sabor sin salirte de tu plan. Fíjate en el color:</span><div style="display:flex;gap:6px;flex-wrap:wrap">'+['','Verde','Amarillo','Rojo'].map(function(c){var on=f===c,col=COLLIB[c];return '<button class="btn2" onclick="S.lib.f=\''+c+'\';render()" style="height:36px;display:flex;align-items:center;gap:6px;'+(on?'background:#0F0D17;color:#fff;border-color:#0F0D17':'')+'">'+(col?'<span style="width:9px;height:9px;border-radius:5px;background:'+col[0]+'"></span>'+col[3]:'Todos')+'</button>';}).join('')+'</div>';
+  h+='<input type="search" aria-label="Buscar" placeholder="¿Puedo comer…? Ej. catsup, refresco" value="'+esc(S.lib.q)+'" oninput="buscaLib(this.value)" style="height:46px;border:1px solid #E4DFEE;border-radius:12px;padding:0 14px;font:500 15px Inter,sans-serif"></div>';
+  h+='<div id="libLista" style="display:flex;flex-direction:column;gap:12px">'+listaLib()+'</div>';
+  h+='<div class="beta">"0 calorías" en la etiqueta puede tener hasta 5 kcal por porción. Si algo no aparece aquí, pregúntale a tu coach.</div></div>';return h;}
 // ===== Opciones de ensalada fresca / verduras (libres) =====
 function abreOpc(sg,gr){S.yAlim=window.pageYOffset||0;S.opc=sg;S.opcG=gr||'';window.scrollTo(0,0);render();}
 function cierraOpc(){S.opc=null;render();volverAlim();}
@@ -562,7 +579,7 @@ function vOpc(){var C=cat(),sg=S.opc,ls=[],cond=[];Object.keys(C).forEach(functi
   if(cond.length)h+='<div class="card" style="gap:8px"><span class="k">Para sazonar</span><span style="font-size:13px;line-height:1.5;color:#5B5668">'+cond.map(esc).join(', ')+'.</span></div>';
   return h+'</div>';}
 function render(){
-  var y=window.scrollY,v=S.com?vComentario():(S.tab==='alim'&&S.opc)?vOpc():(S.tab==='alim'&&S.eq)?vEquiv():(S.tab==='entreno'&&S.tec)?vTecnica():S.tab==='entreno'?vEntreno():S.tab==='alim'?vAlim():S.tab==='prog'?vProg():vInicio();
+  var y=window.scrollY,v=S.com?vComentario():(S.tab==='alim'&&S.opc)?vOpc():(S.tab==='alim'&&S.lib)?vLibres():(S.tab==='alim'&&S.eq)?vEquiv():(S.tab==='entreno'&&S.tec)?vTecnica():S.tab==='entreno'?vEntreno():S.tab==='alim'?vAlim():S.tab==='prog'?vProg():vInicio();
   document.getElementById('app').innerHTML=(DEMO?'<div style="background:#E0A526;color:#0F0D17;font-size:12px;font-weight:700;text-align:center;padding:6px">Modo prueba · sesión anterior inventada · no se guarda nada</div>':'')+v+nav()+(S.pend?vPop():S.pendA?vPopA():S.popC?vPopC():S.popP?vPopP():S.popW?vPopW():S.verFin!=null?vEntrenoFin():S.verAlim?vAlimFin():'');window.scrollTo(0,y);animar();guardaLocal();try{var cc=document.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}
 }
 function fallo(msg){document.getElementById('app').innerHTML='<div class="center"><img src="'+LOGO+'" alt="Team Bautista" style="height:46px;background:#0F0D17;border-radius:12px;padding:8px 12px"><span class="big" style="font-size:18px">Ups</span><span class="muted">'+esc(msg)+'</span><button class="btn2" style="margin-top:8px" onclick="location.reload()">Intentar de nuevo</button>'+(TOKEN?'<button onclick="salir()" style="border:0;background:none;color:#6D3FD6;font-weight:600;font-size:13px">Cerrar sesión</button>':'')+'</div>';}
@@ -594,13 +611,13 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203052148';
+var BUILD='20261203052847';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
 // ===== Deslizar a los lados para cambiar de pestaña =====
 var SW=null,GOSW=null;
-function puedeDeslizar(el){if(!D||S.tec||S.com||S.eq||S.opc||S.pend||S.pendA||S.popC||S.popP||S.popW||S.verFin!=null||S.verAlim)return false;
+function puedeDeslizar(el){if(!D||S.tec||S.com||S.eq||S.opc||S.lib||S.pend||S.pendA||S.popC||S.popP||S.popW||S.verFin!=null||S.verAlim)return false;
   for(var n=el;n&&n!==document.body;n=n.parentNode){if(n.nodeType!==1)continue;var t=n.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return false;if(n.classList&&(n.classList.contains('chips')||n.classList.contains('seg')||n.id==='restToast'))return false;}return true;}
 function capasSw(){return [].slice.call(document.querySelectorAll('#app > *')).filter(function(e){return e.tagName!=='NAV'&&e.id!=='restToast'&&e.id!=='popV';});}
 document.addEventListener('touchstart',function(e){if(SWBUSY||e.touches.length!==1){SW=null;return;}var t=e.touches[0];if(t.clientX<24||t.clientX>window.innerWidth-24||!puedeDeslizar(e.target)){SW=null;return;}SW={x:t.clientX,y:t.clientY,t:Date.now(),lock:null,dx:0,els:null};},{passive:true});
@@ -644,6 +661,7 @@ function atras(){
   if(S.popP){ahoraNoPasos();return true;}
   if(S.popW){noPeso();return true;}
   if(S.opc){cierraOpc();return true;}
+  if(S.lib){cierraLib();return true;}
   if(S.eq){cierraEq();return true;}
   if(S.com){cierraCom();return true;}
   if(S.tec){cierraTec();return true;}
