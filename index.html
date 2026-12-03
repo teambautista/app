@@ -124,7 +124,7 @@ function vEntreno(){
   return h;
 }
 function segs(t){var m=String(t||'').match(/(\d+)(?::(\d+))?/);if(!m)return 90;return m[2]?Number(m[1])*60+Number(m[2]):Number(m[1])*60;}
-function marca(key,on,desc){var b=key.split('-')[0];if(!on&&!esHoy(+b)&&!S.okOtro[b]){S.pend={key:key,desc:desc,b:+b};render();return;}if(!on&&!S.ini[b])S.ini[b]=Date.now();var was=blockDone(b);S.hechos[key]=!on;if(!on)S.rest=segs(desc);if(!was&&blockDone(b)){S.fin[b]=Date.now();S.verFin=+b;S.rest=0;window.scrollTo(0,0);}render();}
+function marca(key,on,desc){var b=key.split('-')[0];if(!on&&!esHoy(+b)&&!S.okOtro[b]){S.pend={key:key,desc:desc,b:+b};render();return;}if(!on&&!S.ini[b])S.ini[b]=Date.now();var was=blockDone(b);S.hechos[key]=!on;if(!on)S.rest=segs(desc);if(!was&&blockDone(b)){S.fin[b]=Date.now();S.verFin=+b;S.rest=0;window.scrollTo(0,0);render();setTimeout(confeti,150);return;}render();}
 setInterval(function(){if(S.rest>0){S.rest--;var el=document.getElementById('restT');if(S.rest>0){if(el)el.textContent=Math.floor(S.rest/60)+':'+String(S.rest%60).padStart(2,'0');}else{var t=document.getElementById('restToast');if(t&&t.parentNode)t.parentNode.removeChild(t);}}},1000);
 
 function vAlim(){
@@ -228,6 +228,17 @@ function vPop(){var p=S.pend,bl=D.entreno.bloques[p.b],h=D.entreno.semana[hoyIdx
   return '<div style="position:fixed;inset:0;background:rgba(15,13,23,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:16px"><div class="card" role="dialog" aria-modal="true" style="max-width:448px;width:100%;gap:14px;padding:20px"><span style="width:44px;height:44px;border-radius:22px;background:#FFF4DC;display:flex;align-items:center;justify-content:center">'+svg('M12 8v5M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z','#E0A526',24)+'</span><span class="big" style="font-size:19px">\u00bfSeguro que quieres hacer este entreno hoy?</span><span style="font-size:14px;line-height:1.5;color:#5B5668">'+txt+'</span>'+(hb>=0?'<button class="btn" onclick="cancelOtro(true)">Ir al entreno de hoy</button>':'<button class="btn" onclick="cancelOtro(false)">Mejor descanso hoy</button>')+'<button class="btn2" style="height:48px" onclick="confirmOtro()">'+(hb>=0?'S\u00ed, hacer '+esc(nom)+' hoy':'S\u00ed, entrenar hoy')+'</button></div></div>';}
 function confirmOtro(){var p=S.pend;S.okOtro[p.b]=true;S.pend=null;marca(p.key,false,p.desc);}
 function cancelOtro(irHoy){S.pend=null;if(irHoy){var h=D.entreno.semana[hoyIdx()],hb=h?bloquePorNombre(h.entreno):-1;if(hb>=0){S.dia=hoyIdx();S.abierto=0;window.scrollTo(0,0);}}render();}
+function confeti(){try{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  var cv=document.createElement('canvas'),W=window.innerWidth,H=window.innerHeight,dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  document.body.appendChild(cv);var cx=cv.getContext('2d');cx.scale(dpr,dpr);
+  var cols=['#6D3FD6','#B9A4F5','#EDE8F8','#2E9E6B','#E0A526','#FFFFFF'],P=[],i;
+  for(i=0;i<160;i++){var izq=i%2===0;P.push({x:izq?-10:W+10,y:H*0.55+Math.random()*H*0.2,vx:(izq?1:-1)*(4+Math.random()*7),vy:-(9+Math.random()*9),w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*0.4,c:cols[i%cols.length],o:1});}
+  var t0=Date.now();
+  (function paso(){var t=Date.now()-t0;cx.clearRect(0,0,W,H);
+    P.forEach(function(p){p.vy+=0.32;p.vx*=0.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(t>2200)p.o=Math.max(0,p.o-0.03);
+      cx.save();cx.globalAlpha=p.o;cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));cx.restore();});
+    if(t<3400)requestAnimationFrame(paso);else if(cv.parentNode)cv.parentNode.removeChild(cv);})();}
 function render(){
   var y=window.scrollY,v=S.verFin!=null?vEntrenoFin():S.com?vComentario():(S.tab==='entreno'&&S.tec)?vTecnica():S.tab==='entreno'?vEntreno():S.tab==='alim'?vAlim():S.tab==='prog'?vProg():vInicio();
   document.getElementById('app').innerHTML=(DEMO?'<div style="background:#E0A526;color:#0F0D17;font-size:12px;font-weight:700;text-align:center;padding:6px">Modo prueba · sesión anterior inventada · no se guarda nada</div>':'')+v+nav()+(S.pend?vPop():'');window.scrollTo(0,y);guardaLocal();try{var cc=document.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}
