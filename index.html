@@ -594,7 +594,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203052038';
+var BUILD='20261203052148';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
@@ -616,7 +616,7 @@ function mueveSw(dx,trans){var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf
   var pv=prevSw(dx===0?null:tab);if(pv){pv.style.transition=trans||'none';pv.style.transform='translate3d('+(dx<0?W+dx:-W+dx)+'px,0,0)';}}
 var SWBUSY=false,SW_ELS=[],SW_RAF=0,SW_V=0,SW_LX=0,SW_LT=0;
 document.addEventListener('touchmove',function(e){if(!SW)return;var t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
-  if(!SW.lock){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){SW.lock='h';SW.x=t.clientX-(dx>0?1:-1);dx=t.clientX-SW.x;SW_ELS=capasSw();SW_ELS.forEach(function(el){el.style.willChange='transform';});SW_LX=t.clientX;SW_LT=Date.now();SW_V=0;}else if(Math.abs(dy)>8){SW=null;return;}else return;}
+  if(!SW.lock){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.3){SW.lock='h';SW_ELS=capasSw();SW_ELS.forEach(function(el){el.style.willChange='transform';});SW_LX=t.clientX;SW_LT=Date.now();SW_V=0;}else if(Math.abs(dy)>8){SW=null;return;}else return;}
   if(e.cancelable)e.preventDefault();
   var now=Date.now();if(now>SW_LT){SW_V=.7*SW_V+.3*((t.clientX-SW_LX)/(now-SW_LT));SW_LX=t.clientX;SW_LT=now;}
   var i=ORDEN.indexOf(S.tab),borde=(dx>0&&i<=0)||(dx<0&&i>=ORDEN.length-1);SW.dx=borde?dx/(1+Math.abs(dx)/120)*.6:dx;
