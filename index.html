@@ -191,7 +191,7 @@ function pasosAyer(){var a=ayerTxt();try{var x=JSON.parse(localStorage.getItem('
 function preguntaPasos(){if(DEMO)return;var q=null;try{q=localStorage.getItem('tb_pq_'+CLAVE);}catch(e){}if(q===D.hoyTxt||pasosAyer()){preguntaPeso();return;}S.popP={fecha:ayerTxt(),env:false,err:''};render();}
 function yaPreguntado(){try{localStorage.setItem('tb_pq_'+CLAVE,D.hoyTxt);}catch(e){}}
 function ahoraNoPasos(){yaPreguntado();S.popP=null;render();preguntaPeso();}
-function abrePasos(f){f=typeof f==='string'?f:ayerTxt();var v=f===ayerTxt()?(pasosAyer()||{}).pasos:pasosDeF(f);S.popP={fecha:f,env:false,err:'',val:v!=null?v:''};render();setTimeout(function(){var i=document.getElementById('pasosIn');if(i)i.focus();},250);}
+function abrePasos(f){f=typeof f==='string'?f:ayerTxt();var v=f===ayerTxt()?(pasosAyer()||{}).pasos:pasosDeF(f);S.popP={fecha:f,env:false,err:'',val:v!=null?v:''};render();}
 function guardaPasos(){var i=document.getElementById('pasosIn'),n=Number(String(i&&i.value||'').replace(/[^0-9]/g,''));if(!i||!String(i.value).trim()||!(n>=0)){S.popP.err='Escribe tus pasos.';render();return;}if(n>150000){S.popP.err='Revisa el número, parece demasiado alto.';render();return;}
   S.popP.env=true;S.popP.val=n;S.popP.err='';render();
   var fp=S.popP.fecha,esAyer=fp===ayerTxt();api({accion:'pasos',token:TOKEN,p:{fecha:fp,pasos:n}}).then(function(r){if(r&&r.ok){if(esAyer)try{localStorage.setItem('tb_p_'+CLAVE,JSON.stringify({fecha:fp,pasos:n}));}catch(e){}H.pasos=(H.pasos||[]).filter(function(y){return y[0]!==fp;}).concat([[fp,n]]);guardaH();if(esAyer)yaPreguntado();S.popP=null;render();if(esAyer)preguntaPeso();}else{S.popP.env=false;S.popP.err=(r&&r.error)||'No se pudo guardar, intenta otra vez.';render();}}).catch(function(){S.popP.env=false;S.popP.err='Sin conexión. Intenta otra vez.';render();});}
@@ -208,7 +208,7 @@ function preguntaPeso(){if(DEMO||S.popP)return;var q=null;try{q=localStorage.get
 function noPeso(){try{localStorage.setItem('tb_wq_'+CLAVE,D.hoyTxt);}catch(e){}S.popW=null;render();}
 function pesoDe(f){var r=null;pesos().forEach(function(x){if(x.fecha===f)r=x;});return r;}
 function fechaPeso(n){var p=S.popW,f=addDias(p.fecha,n);if(f>D.hoyTxt||f<addDias(D.hoyTxt,-60))return;p.fecha=f;var a=pesoDe(f);p.val=a?a.kg:'';p.err='';render();}
-function abrePeso(f){f=typeof f==='string'?f:D.hoyTxt;var a=pesoDe(f);S.popW={env:false,err:'',val:a?a.kg:'',fecha:f};render();setTimeout(function(){var i=document.getElementById('pesoIn');if(i)i.focus();},250);}
+function abrePeso(f){f=typeof f==='string'?f:D.hoyTxt;var a=pesoDe(f);S.popW={env:false,err:'',val:a?a.kg:'',fecha:f};render();}
 function guardaPeso(){var i=document.getElementById('pesoIn'),kg=Math.round(Number(String(i&&i.value||'').replace(',','.').replace(/[^0-9.]/g,''))*10)/10;if(!i||!String(i.value).trim()||!(kg>0)){S.popW.err='Escribe cuánto pesaste.';render();return;}if(kg<25||kg>350){S.popW.err='Revisa el número, escríbelo en kilos (ej. 78.4).';render();return;}
   S.popW.env=true;S.popW.val=kg;S.popW.err='';render();
   var fw=S.popW.fecha||D.hoyTxt;api({accion:'peso',token:TOKEN,p:{fecha:fw,kg:kg}}).then(function(r){if(r&&r.ok){var a=pesos().filter(function(x){return x.fecha!==fw;});a.push({fecha:fw,kg:kg});a.sort(function(x,y){return x.fecha<y.fecha?-1:1;});a=a.slice(-60);H.peso=(H.peso||[]).filter(function(y){return y[0]!==fw;}).concat([[fw,kg]]);guardaH();try{localStorage.setItem('tb_w_'+CLAVE,JSON.stringify(a));if(fw===D.hoyTxt)localStorage.setItem('tb_wq_'+CLAVE,D.hoyTxt);}catch(e){}S.popW=null;render();}else{S.popW.env=false;S.popW.err=(r&&r.error)||'No se pudo guardar, intenta otra vez.';render();}}).catch(function(){S.popW.env=false;S.popW.err='Sin conexión. Intenta otra vez.';render();});}
@@ -582,8 +582,7 @@ function vLogin(){var p2=LG.paso===2;
   h+='<button class="btn" '+(LG.env?'disabled style="opacity:.6"':'')+' onclick="'+(p2?'verificaCodigo()':'pideCodigo()')+'">'+(LG.env?'Un momento…':(p2?'Entrar':'Enviarme el código'))+'</button>';
   if(p2)h+='<div class="row" style="justify-content:center;gap:18px"><button onclick="LG.paso=1;LG.err=\'\';LG.info=\'\';vLogin()" style="border:0;background:none;color:#6D3FD6;font-weight:600;font-size:13px">Cambiar correo</button><button onclick="pideCodigo(true)" style="border:0;background:none;color:#6D3FD6;font-weight:600;font-size:13px">Reenviar código</button></div>';
   h+='</div><div class="beta">Tu sesión queda guardada en este celular. Solo tendrás que volver a entrar si cierras sesión o pasan 90 días.</div></div>';
-  document.getElementById('app').innerHTML=h;
-  var f=document.getElementById(p2?'lgCodigo':'lgCorreo');if(f)try{f.focus();}catch(e){}}
+  document.getElementById('app').innerHTML=h;}
 function pideCodigo(reenvio){if(LG.env)return;var el=document.getElementById('lgCorreo');if(el)LG.correo=el.value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(LG.correo)){LG.err='Escribe un correo válido.';vLogin();return;}
   LG.env=true;LG.err='';LG.info='';vLogin();
@@ -595,7 +594,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203045053';
+var BUILD='20261203045647';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
