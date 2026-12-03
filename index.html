@@ -305,9 +305,15 @@ function vProg(){var tabs=[['res','Resumen'],['peso','Peso'],['fza','Fuerza'],['
   h+=S.progTab==='cardio'?progCardio():S.progTab==='peso'?progPeso():S.progTab==='fza'?progFuerza():S.progTab==='pasos'?progPasos():progResumen();
   h+='<div class="card" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Sesión iniciada como</span><b style="font-size:14px">'+esc(D.correo||'')+'</b><button class="btn2" style="margin-top:6px;height:44px" onclick="salir()">Cerrar sesión</button></div>';
   return h+'</div>';}
-function bloqueTop(){var hoy=D.hoyTxt,act=pesoProm(addDias(hoy,-6),hoy),ps=pesos(),ult=ps.length?ps[ps.length-1]:null,ini=H.cfg&&H.cfg.pesoIni?Number(H.cfg.pesoIni):(ps.length?ps[0].kg:null),cur=act!=null?act:(ult?ult.kg:null),dr=diasRevision();
-  var cam=cur!=null&&ini?r1x(cur-ini):null;
-  return '<div class="card" style="flex-direction:row;gap:0;padding:14px 6px">'+[[cur!=null?r1x(cur)+' kg':'—','Peso actual',act!=null?'promedio 7 días':(ult?'último pesaje':'sin pesajes')],[cam!=null?(cam>0?'+':'')+cam+' kg':'—','Desde el inicio',H.cfg&&H.cfg.inicio?'desde '+fCorta(H.cfg.inicio):''],[dr!=null?Math.max(0,dr):'—','Días al check-in',dr!=null?esc(cap(D.perfil.proximaRevision).replace(/\/\d{4}$/,'')):'']].map(function(x,i){return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 4px;'+(i?'border-left:1px solid #EDE8F8':'')+'"><span class="big" style="font-size:19px;color:#6D3FD6">'+x[0]+'</span><span style="font-size:12px;font-weight:600">'+x[1]+'</span><span class="muted" style="font-size:10px">'+x[2]+'</span></div>';}).join('')+'</div>';}
+function desdeFase(){var e=String(D.perfil.etapa||'').toUpperCase().trim();if(!e)return 'Desde el inicio';var m={'DEFINICIÓN':'de la definición','DEFINICION':'de la definición','VOLUMEN':'del volumen','MANTENIMIENTO':'del mantenimiento','RECOMPOSICIÓN':'de la recomposición','RECOMPOSICION':'de la recomposición'};return 'Desde el inicio '+(m[e]||'de '+e.toLowerCase());}
+function bloqueTop(enPeso){var hoy=D.hoyTxt,act=pesoProm(addDias(hoy,-6),hoy),ps=pesos(),ult=ps.length?ps[ps.length-1]:null,cfgIni=H.cfg&&H.cfg.pesoIni?Number(H.cfg.pesoIni):null,ini=cfgIni!=null?cfgIni:(ps.length?ps[0].kg:null),cur=act!=null?act:(ult?ult.kg:null),dr=diasRevision();
+  var cam=cur!=null&&ini?r1x(cur-ini):null,fIni=H.cfg&&H.cfg.inicio?'desde '+fCorta(H.cfg.inicio):'';
+  var cIni=[ini!=null?r1x(ini)+' kg':'—','Peso inicial',H.cfg&&H.cfg.inicio?fCorta(H.cfg.inicio):(cfgIni==null&&ini!=null?'primer pesaje':'')],
+      cAct=[cur!=null?r1x(cur)+' kg':'—','Peso actual',act!=null?'promedio 7 días':(ult?'último pesaje':'sin pesajes')],
+      cCam=[cam!=null?(cam>0?'+':'')+cam+' kg':'—',desdeFase(),enPeso?'':fIni],
+      cRev=[dr!=null?Math.max(0,dr):'—','Días al check-in',dr!=null?esc(cap(D.perfil.proximaRevision).replace(/\/\d{4}$/,'')):''];
+  var cols=enPeso?[cIni,cAct,cCam]:[cAct,cCam,cRev];
+  return '<div class="card" style="flex-direction:row;gap:0;padding:14px 6px">'+cols.map(function(x,i){return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:0 4px;'+(i?'border-left:1px solid #EDE8F8':'')+'"><span class="big" style="font-size:19px;color:#6D3FD6;white-space:nowrap">'+x[0]+'</span><span style="font-size:12px;font-weight:600;line-height:1.2">'+x[1]+'</span><span class="muted" style="font-size:10px">'+x[2]+'</span></div>';}).join('')+'</div>';}
 function progResumen(){var hoy=D.hoyTxt,hi=hoyIdx(),lun=addDias(hoy,-hi),h=bloqueTop();
   // ritmo
   var a=pesoProm(addDias(hoy,-6),hoy),b=pesoProm(addDias(hoy,-13),addDias(hoy,-7)),et=String(D.perfil.etapa||'').toUpperCase(),rg=(H.rangos||{})[et];
@@ -329,7 +335,7 @@ function progResumen(){var hoy=D.hoyTxt,hi=hoyIdx(),lun=addDias(hoy,-hi),h=bloqu
   var recs=Object.keys(best).filter(function(k){return antes[k]&&best[k].v>antes[k];}).map(function(k){return {n:k,b:best[k],up:Math.round((best[k].v/antes[k]-1)*100)};}).sort(function(x,y){return y.up-x.up;}).slice(0,5);
   h+='<div class="card" style="gap:10px"><span class="k">Récords del mes</span>'+(recs.length?recs.map(function(r){return '<div class="row" style="font-size:14px;border-top:1px solid #F6F4FA;padding-top:8px"><span style="flex:1;min-width:0">'+esc(r.n)+'<br><span class="muted" style="font-size:11px">'+fCorta(r.b.f)+' · '+r.b.kg+' kg × '+r.b.r+'</span></span><span style="font-size:11px;font-weight:700;color:#1E6B49;background:#D5EEDF;border-radius:6px;padding:4px 8px">+'+r.up+' %</span></div>';}).join(''):'<span class="muted" style="font-size:13px;line-height:1.5">Aquí van a salir los ejercicios en los que superes tu mejor marca. Sigue registrando tus series.</span>')+'</div>';
   return h;}
-function progPeso(){var ps=pesos(),hoy=D.hoyTxt,h=bloqueTop(),ult=ps.slice(-30);
+function progPeso(){var ps=pesos(),hoy=D.hoyTxt,h=bloqueTop(true),ult=ps.slice(-30);
   h+='<div class="card" style="gap:8px"><div class="row"><span class="k">Tus pesajes</span><button class="btn2" style="height:34px;font-size:12px" onclick="abrePeso()">Anotar peso</button></div>'+(ult.length?grafLinea(ult.map(function(x){return {x:fCorta(x.fecha),y:x.kg};}),{label:'Peso en ayunas',fmt:function(v){return r1x(v);}}):'<span class="muted" style="font-size:13px">Todavía no hay pesajes. Cuando te peses en ayunas, anótalo y aquí verás tu gráfica.</span>')+'</div>';
   if(ps.length){var sem=[];for(var w=0;w<6;w++){var a=pesoProm(addDias(hoy,-6-7*w),addDias(hoy,-7*w));if(a!=null)sem.push({w:w,a:a});}
     if(sem.length)h+='<div class="card" style="gap:8px"><span class="k">Promedio por semana</span>'+sem.map(function(x,i){var prev=sem[i+1],d=prev?r1x(x.a-prev.a):null;return '<div class="row" style="font-size:14px;border-top:1px solid #F6F4FA;padding-top:8px"><span>'+(x.w===0?'Esta semana':x.w===1?'Semana pasada':'Hace '+x.w+' semanas')+'</span><span><b>'+r1x(x.a)+' kg</b>'+(d!=null?' <span class="muted" style="font-size:12px">('+(d>0?'+':'')+d+')</span>':'')+'</span></div>';}).join('')+'</div>';
@@ -610,7 +616,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203053947';
+var BUILD='20261203054655';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();}});
