@@ -477,7 +477,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261203040448';
+var BUILD='20261203040623';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checaVersion();});
@@ -493,7 +493,7 @@ function prevSw(tab){var pv=document.getElementById('swPrev');if(pv&&pv.getAttri
   pv.style.cssText='position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#F6F4FA;overflow:hidden;z-index:15;pointer-events:none;will-change:transform';
   pv.innerHTML='<div class="app" style="min-height:0;padding-bottom:0">'+vistaDe(tab)+'</div>';
   var y=POS[tab]||0;if(y){[].slice.call(pv.firstChild.children).forEach(function(c){if(!c.classList.contains('hdr'))c.style.transform='translateY('+(-y)+'px)';});}
-  document.body.appendChild(pv);return pv;}
+  document.body.appendChild(pv);try{var cc=pv.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}return pv;}
 function mueveSw(dx,trans){var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf(S.tab),j=dx<0?i+1:i-1,tab=(j>=0&&j<ORDEN.length)?ORDEN[j]:null;
   SW_ELS.forEach(function(el){el.style.transition=trans||'none';el.style.transform='translateX('+dx+'px)';});
   var pv=prevSw(dx===0?null:tab);if(pv){pv.style.transition=trans||'none';pv.style.transform='translateX('+(dx<0?W+dx:-W+dx)+'px)';}}
