@@ -817,7 +817,8 @@ function suplDia(f){var i=(new Date(f+'T12:00:00').getDay()+6)%7,ent=entrenaDia(
 function suplPct(desde,hasta){if(!(D.supl||[]).length)return null;var n=0,t=0,tom={};(H.supl||[]).forEach(function(x){tom[x[0]+'|'+normEj(nomSup(x[1]))]=1;});
   for(var f=desde;f<=hasta;f=addDias(f,1)){suplDia(f).forEach(function(r){n++;var k=normEj(nomSup(r[0]));if(f===D.hoyTxt){var ix=(D.supl||[]).indexOf(r);if((S.supl||{})[ix])t++;}else if(tom[f+'|'+k])t++;});}
   return n?{p:Math.round(t/n*100),t:t,n:n}:null;}
-function notaSup(nota,mom){var w=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);};var mw=w(mom),rest=w(nota).filter(function(x){return !/^(tomal[oa]s?|toma|tomar|tu|tus|una|un|la|el|los|las|de|del)$/.test(x);});return rest.length&&rest.every(function(x){return mw.indexOf(x)>=0;})?'':String(nota||'');}
+function notaSup(nota,mom){var w=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);};var mw=w(mom),cual=mw.join(' ').indexOf('cualquier hora')>=0;
+  return String(nota||'').split(/(?<=\.)\s+/).filter(function(fr){var t=w(fr).join(' ');if(cual&&/hora no importa|cualquier hora|a la hora que quieras/.test(t))return false;var rest=w(fr).filter(function(x){return !/^(tomal[oa]s?|toma|tomar|tu|tus|una|un|la|el|los|las|de|del)$/.test(x);});return !(rest.length&&rest.every(function(x){return mw.indexOf(x)>=0;}));}).join(' ').trim();}
 function suplHoy(){var ent=entrenaDia(hoyIdx());return (D.supl||[]).map(function(r,i){return {i:i,n:nomSup(r[0]),d:dosisSup(r),m:r[3]||'Cualquier hora',dias:String(r[4]||'Todos'),nota:notaSup(r[5],r[3]||'Cualquier hora')};})
   .filter(function(x){var d=x.dias.toLowerCase();if(d.indexOf('entreno')>=0)return ent;if(d.indexOf('descanso')>=0)return !ent;return true;})
   .sort(function(a,b){var ia=ORD_MOM.indexOf(a.m),ib=ORD_MOM.indexOf(b.m);return (ia<0?99:ia)-(ib<0?99:ib)||a.i-b.i;});}
@@ -987,7 +988,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261204203433';
+var BUILD='20261204203451';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
