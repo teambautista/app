@@ -320,7 +320,7 @@ function grafBarras(pts,o){var W=320,Hh=150,pl=34,pr=8,pt=10,pb=22,mx=Math.max.a
   var g='<svg viewBox="0 0 '+W+' '+Hh+'" width="100%" style="display:block" role="img" aria-label="'+esc(o.label||'Gráfica')+'">';
   if(o.banda)g+='<rect x="'+pl+'" width="'+(W-pl-pr)+'" y="'+Y(o.banda[1]).toFixed(1)+'" height="'+(Y(o.banda[0])-Y(o.banda[1])).toFixed(1)+'" fill="#2E9E6B" opacity=".12"/><text x="'+(pl-6)+'" y="'+(Y(o.banda[0])+3).toFixed(1)+'" font-size="9" fill="#5B5668" text-anchor="end">'+fmt(o.banda[0]/1000)+'k</text>';
   pts.forEach(function(p,i){var x=pl+i*bw+bw*.18,w=bw*.64;if(p.y>0)g+='<rect x="'+x.toFixed(1)+'" y="'+Y(p.y).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(Y(0)-Y(p.y)).toFixed(1)+'" rx="3" fill="'+(o.banda&&p.y<o.banda[0]?'#E0A526':'#6D3FD6')+'"/>';else g+='<rect x="'+x.toFixed(1)+'" y="'+(Y(0)-2)+'" width="'+w.toFixed(1)+'" height="2" fill="#E4DFEE"/>';
-    if(i%2===0||i===pts.length-1)g+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Hh-6)+'" font-size="9" fill="#5B5668" text-anchor="middle">'+esc(p.x)+'</text>';});
+    if((pts.length-1-i)%2===0)g+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(Hh-6)+'" font-size="9" fill="#5B5668" text-anchor="middle">'+esc(p.x)+'</text>';});
   return g+'</svg>';}
 function e1rm(kg,r){return kg*(1+r/30);}
 function vProg(){var tabs=[['res','Resumen'],['peso','Peso'],['fza','Fuerza'],['pasos','Pasos'],['cardio','Cardio']];if(!S.progTab)S.progTab='res';
@@ -945,7 +945,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261204052932';
+var BUILD='20261204053714';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
