@@ -338,14 +338,14 @@ function grafLinea(pts,o){o=o||{};var W=320,Hh=150,pl=34,pr=8,pt=10,pb=22;if(!pt
   return g+'</svg>';}
 function grafDias(it,o){o=o||{};var W=300,Hh=172,top=22,bot=140,n=it.length,gap=10,bw=(W-gap*(n-1))/n,mx=Math.max.apply(null,it.map(function(x){return x.y||0;}).concat([o.meta||0,1]))*1.12,Y=function(v){return bot-(bot-top)*(v/mx);},hoy=D.hoyTxt;
   var g='<svg viewBox="0 0 '+W+' '+Hh+'" width="100%" style="display:block;margin-top:6px" role="img" aria-label="'+esc(o.label||'Gráfica')+'">';
-  if(o.meta){var ym=Y(o.meta).toFixed(1);g+='<line x1="0" x2="'+W+'" y1="'+ym+'" y2="'+ym+'" stroke="#2E9E6B" stroke-width="1.5" stroke-dasharray="4 4"/><text x="'+W+'" y="'+(ym-5)+'" font-size="9" font-weight="700" fill="#2E9E6B" text-anchor="end">'+esc(o.metaTxt||'')+'</text>';}
+  if(o.meta){var ym=Y(o.meta).toFixed(1);g+='<line x1="0" x2="'+W+'" y1="'+ym+'" y2="'+ym+'" stroke="#2E9E6B" stroke-width="1.5" stroke-dasharray="4 4"/>';}
   it.forEach(function(x,i){var X=i*(bw+gap),cx=(X+bw/2).toFixed(1),esHoy=x.f===hoy,col=x.ok?'#2E9E6B':'#6D3FD6';
     g+='<rect x="'+X.toFixed(1)+'" y="'+top+'" width="'+bw.toFixed(1)+'" height="'+(bot-top)+'" rx="8" fill="#F3EFFB"'+(esHoy?' stroke="#6D3FD6" stroke-width="1.5"':'')+'/>';
     if(x.y){var yy=Math.min(bot-16,Y(x.y));g+='<rect x="'+X.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(bot-yy).toFixed(1)+'" rx="8" fill="'+col+'"/><text x="'+cx+'" y="'+(yy-5).toFixed(1)+'" font-size="9" font-weight="700" fill="'+(x.ok?'#2E9E6B':'#0F0D17')+'" text-anchor="middle">'+esc(o.fmt?o.fmt(x.y):x.y)+'</text>';}
     else g+='<text x="'+cx+'" y="'+(bot-6)+'" font-size="10" fill="#B4AFC0" text-anchor="middle">—</text>';
     var lc=esHoy?'#6D3FD6':'#5B5668',fw=esHoy?' font-weight="700"':'';
     g+='<text x="'+cx+'" y="'+(bot+14)+'" font-size="9"'+fw+' fill="'+lc+'" text-anchor="middle">'+cap(diaDe(x.f)).charAt(0)+'</text><text x="'+cx+'" y="'+(bot+26)+'" font-size="9"'+fw+' fill="'+lc+'" text-anchor="middle">'+Number(x.f.slice(8))+'</text>';});
-  return g+'</svg><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#5B5668;margin-top:6px"><span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:5px;background:#6D3FD6"></i>'+(o.leyV||'Registrado')+'</span><span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:5px;background:#2E9E6B"></i>'+(o.leyG||'Cumpliste')+'</span></div>';}
+  return g+'</svg><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#5B5668;margin-top:6px"><span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:5px;background:#6D3FD6"></i>'+(o.leyV||'Registrado')+'</span><span style="display:flex;align-items:center;gap:5px"><i style="width:9px;height:9px;border-radius:5px;background:#2E9E6B"></i>'+(o.leyG||'Cumpliste')+'</span>'+(o.meta?'<span style="display:flex;align-items:center;gap:5px"><i style="width:14px;border-top:2px dashed #2E9E6B"></i>'+esc(o.metaTxt||'Meta')+'</span>':'')+'</div>';}
 function grafBarras(pts,o){var W=320,Hh=150,pl=34,pr=8,pt=10,pb=22,mx=Math.max.apply(null,pts.map(function(p){return p.y;}).concat([o.banda?o.banda[1]:0,1]))*1.1,bw=(W-pl-pr)/pts.length;var Y=function(v){return pt+(Hh-pt-pb)*(1-v/mx);};
   var g=(o.ejeY?'<span style="display:block;font-size:11px;font-weight:600;color:#5B5668;margin-bottom:2px">'+esc(o.ejeY)+'</span>':'')+'<svg viewBox="0 0 '+W+' '+Hh+'" width="100%" style="display:block" role="img" aria-label="'+esc(o.label||'Gráfica')+'">';
   if(o.banda)g+='<rect x="'+pl+'" width="'+(W-pl-pr)+'" y="'+Y(o.banda[1]).toFixed(1)+'" height="'+(Y(o.banda[0])-Y(o.banda[1])).toFixed(1)+'" fill="#2E9E6B" opacity=".12"/><text x="'+(pl-6)+'" y="'+(Y(o.banda[0])+3).toFixed(1)+'" font-size="9" fill="#5B5668" text-anchor="end">'+fmt(o.banda[0]/1000)+'k</text>';
@@ -1000,7 +1000,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261204210451';
+var BUILD='20261204210704';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
