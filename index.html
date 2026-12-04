@@ -109,7 +109,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .a-ck{animation:tbCk .32s ease-out}
 @media (prefers-reduced-motion:reduce){[class*="a-"],.a-hijos>*{animation:none!important}.btn:active,.btn2:active,.chip:active,.ck:active,.seg button:active,.nav button:active,.exh:active{transform:none}}
 </style></head>
-<body><div id="app" class="app"><div class="splash"><img src="https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak" alt="Team Bautista"><span class="sl">Ciencia aplicada a tu físico</span><div class="bar"><i></i></div><span class="ms" id="splMsg">Preparando tu plan</span></div></div>
+<body><div id="app" class="app"><div class="splash"><img src="https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak" alt="Team Bautista"><span class="sl">La química de tu progreso</span><div class="bar"><i></i></div><span class="ms" id="splMsg">Preparando tu plan</span></div></div>
 <script>
 var LOGO='https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak';
 var D=null,S={supl:{},sust:{},orden:{},ordOk:{},cardio:{},cambios:{},eq:null,tab:'inicio',dia:null,abierto:0,hechos:{},kg:{},rp:{},tipo:null,comidas:{},rest:0,ini:{},fin:{},verFin:null,verAlim:null,okOtro:{},pend:null};
@@ -913,9 +913,9 @@ var LG={paso:1,correo:'',env:false,err:'',info:''};
 function api(body){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
 function guardaToken(t){TOKEN=t;try{if(t)localStorage.setItem('tb_token',t);else localStorage.removeItem('tb_token');}catch(e){}}
 var SPLM=['Preparando tu plan','Acomodando tus comidas','Cargando tu entrenamiento','Revisando tu progreso'],SPLT=null;
-function cargando(msg){document.getElementById('app').innerHTML='<div class="splash"><img src="'+LOGO+'" alt="Team Bautista"><span class="sl">Ciencia aplicada a tu físico</span><div class="bar"><i></i></div><span class="ms" id="splMsg">'+esc(msg||SPLM[0])+'</span></div>';if(SPLT)clearInterval(SPLT);if(msg)return;var k=0;SPLT=setInterval(function(){var el=document.getElementById('splMsg');if(!el){clearInterval(SPLT);SPLT=null;return;}k=(k+1)%SPLM.length;el.style.opacity=0;setTimeout(function(){el.textContent=SPLM[k];el.style.opacity=1;},350);},1500);}
+function cargando(msg){document.getElementById('app').innerHTML='<div class="splash"><img src="'+LOGO+'" alt="Team Bautista"><span class="sl">La química de tu progreso</span><div class="bar"><i></i></div><span class="ms" id="splMsg">'+esc(msg||SPLM[0])+'</span></div>';if(SPLT)clearInterval(SPLT);if(msg)return;var k=0;SPLT=setInterval(function(){var el=document.getElementById('splMsg');if(!el){clearInterval(SPLT);SPLT=null;return;}k=(k+1)%SPLM.length;el.style.opacity=0;setTimeout(function(){el.textContent=SPLM[k];el.style.opacity=1;},350);},1500);}
 function vLogin(){var p2=LG.paso===2;
-  var h='<div class="hdr" style="padding:28px 20px 30px;align-items:center;text-align:center;gap:12px"><img class="logo" style="height:76px" src="'+LOGO+'" alt="Team Bautista"><span style="font-size:13px;color:#B9A4F5;font-weight:600">Ciencia aplicada a tu físico</span></div>';
+  var h='<div class="hdr" style="padding:28px 20px 30px;align-items:center;text-align:center;gap:12px"><img class="logo" style="height:76px" src="'+LOGO+'" alt="Team Bautista"><span style="font-size:13px;color:#B9A4F5;font-weight:600">La química de tu progreso</span></div>';
   h+='<div class="body" style="padding-top:22px"><div class="card" style="gap:14px;padding:22px 18px">';
   if(!p2){h+='<span class="big" style="font-size:22px">Entra a tu plan</span><span class="muted" style="line-height:1.45">Escribe el correo que le diste a tu coach. Te mandamos un código para entrar.</span><label for="lgCorreo" class="k">Correo</label><input id="lgCorreo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" value="'+esc(LG.correo)+'" onkeydown="if(event.key===\'Enter\')pideCodigo()" style="height:50px;border:1px solid #E4DFEE;border-radius:12px;padding:0 14px;font:500 16px Inter,sans-serif">';}
   else{h+='<span class="big" style="font-size:22px">Revisa tu correo</span><span class="muted" style="line-height:1.45">Te mandamos un código de 6 dígitos a <b style="color:#0F0D17">'+esc(LG.correo)+'</b>. Si no lo ves, revisa en spam o correo no deseado.</span><label for="lgCodigo" class="k">Código</label><input id="lgCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" onkeydown="if(event.key===\'Enter\')verificaCodigo()" style="height:56px;border:1px solid #E4DFEE;border-radius:12px;padding:0 14px;font:700 26px Inter,sans-serif;letter-spacing:10px;text-align:center">';}
@@ -936,7 +936,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261204050333';
+var BUILD='20261204050921';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
