@@ -556,7 +556,8 @@ function animar(){try{if(GOSW){var gd=GOSW;GOSW=null;if(gd!=='nada')capasSw().fo
 // ===== Equivalencias =====
 var CATM=null,CATD=null;
 function cat(){if(CATM&&CATD===D)return CATM;CATD=D;CATM={};(D.catAlim||[]).forEach(function(r){var b=r[3]||1;CATM[r[1]]={gr:r[0],n:r[1],u:r[2],sg:r[8]||'',kcal:r[4]/b,p:r[5]/b,g:r[6]/b,c:r[7]/b};});return CATM;}
-function esLibre(a){return /\(libre\)\s*$/i.test(a&&a.k||'');}
+function esLibreN(n){n=String(n||'');return /\(libre\)\s*$/i.test(n)||/^\s*(ensalada fresca|verduras)\b/i.test(n);}
+function esLibre(a){return esLibreN(a&&(a.k||a.n));}
 function macroGrupo(g){g=String(g||'');if(/^Verduras/i.test(g))return 'kcal';if(/Cereales|Frutas|Leguminosas|Az[uú]cares/i.test(g))return 'c';if(/^AOA|^Leche/i.test(g))return 'p';if(/Aceites/i.test(g))return 'g';return null;}
 var MAC_TXT={kcal:'las calorías',c:'los carbohidratos',p:'la proteína',g:'las grasas'};
 function estado(n){n=String(n).toLowerCase();if(/\bcrud[oa]s?\b/.test(n))return 'cru';if(/\b(cocid[oa]s?|horneado|horneada|a la plancha)\b/.test(n))return 'coc';return '';}
@@ -566,7 +567,7 @@ function qTxt(o,q){if(o.u==='pz'){var g=String(o.n).match(/pz\s*(\d+)\s*gr/i);re
 function r1(x){return Math.round(x*10)/10;}
 // Lista de equivalentes; fr = fracción del macro a cubrir (1 = todo, .5 = la mitad para dividir)
 function equivalentes(a,fr){fr=fr||1;var C=cat(),o=C[a.k];if(!o||esLibre(a))return null;var m=macroGrupo(o.gr);if(!m)return null;var tg0=m==='kcal'?a.kcal:a[m];if(!(tg0>0))return null;var tg=tg0*fr,eo=estado(o.n),out=[];
-  Object.keys(C).forEach(function(k){var r=C[k];if(r.gr!==o.gr||r.n===o.n||r.u==='libre'||baseAl(r.n)===baseAl(o.n))return;if(o.sg&&r.sg&&o.sg!==r.sg)return;var er=estado(r.n);if(eo&&er&&er!==eo)return;var per=r[m];if(!(per>0))return;var q=tg/per;
+  Object.keys(C).forEach(function(k){var r=C[k];if(r.gr!==o.gr||r.n===o.n||r.u==='libre'||esLibreN(r.n)||baseAl(r.n)===baseAl(o.n))return;if(o.sg&&r.sg&&o.sg!==r.sg)return;var er=estado(r.n);if(eo&&er&&er!==eo)return;var per=r[m];if(!(per>0))return;var q=tg/per;
     if(r.u==='pz'){q=Math.max(.5,Math.round(q*2)/2);if(q>20)return;}else{q=Math.max(5,Math.round(q/5)*5);if(q>1200)return;}
     var x={n:nomCat(r.n),k:r.n,cant:q,q:qTxt(r,q),kcal:Math.round(r.kcal*q),p:r1(r.p*q),g:r1(r.g*q),c:r1(r.c*q)};x.dk=x.kcal-a.kcal*fr;out.push(x);});
   out.sort(function(x,y){return Math.abs(x.dk)-Math.abs(y.dk);});return {m:m,lista:out};}
@@ -631,7 +632,7 @@ function vLibres(){var f=S.lib.f;
 // ===== Opciones de ensalada fresca / verduras (libres) =====
 function abreOpc(sg,gr){S.yAlim=window.pageYOffset||0;S.opc=sg;S.opcG=gr||'';window.scrollTo(0,0);render();}
 function cierraOpc(){S.opc=null;render();volverAlim();}
-function vOpc(){var C=cat(),sg=S.opc,ls=[],cond=[];Object.keys(C).forEach(function(k){var r=C[k];if(r.u==='libre')return;if(r.sg===sg)ls.push(nomCat(r.n));else if(r.sg==='Condimentos')cond.push(nomCat(r.n));});ls.sort();cond.sort();
+function vOpc(){var C=cat(),sg=S.opc,ls=[],cond=[];Object.keys(C).forEach(function(k){var r=C[k];if(r.u==='libre'||esLibreN(r.n))return;if(r.sg===sg)ls.push(nomCat(r.n));else if(r.sg==='Condimentos')cond.push(nomCat(r.n));});ls.sort();cond.sort();
   var h=hdrEq('Opciones · libre','¿Qué puedes usar de '+esc(sg.toLowerCase())+'?','',false)+'<div class="body">';
   h+='<div class="card" style="background:#E6F5EE;flex-direction:row;gap:10px;align-items:flex-start;padding:14px 16px">'+svg('M5 12l5 5 9-10','#6D3FD6',18)+'<span style="font-size:13px;line-height:1.45;flex:1">Es <b>libre</b>: no cuenta en tus calorías. Usa cualquiera de estas opciones o combínalas'+(S.opcG?' hasta completar <b>'+esc(S.opcG)+'</b>':'')+'.</span></div>';
   h+='<div class="card" style="gap:0">'+ls.map(function(n){return '<div class="food"><span>'+esc(n)+'</span></div>';}).join('')+'</div>';
@@ -989,7 +990,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261204205918';
+var BUILD='20261204210406';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
