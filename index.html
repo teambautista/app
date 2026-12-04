@@ -19,7 +19,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 img,svg{-webkit-user-drag:none;pointer-events:none}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
 .hdr{background:#0F0D17;padding:20px 20px 22px;min-height:146px;justify-content:space-between;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;z-index:20;box-shadow:0 6px 16px rgba(15,13,23,.18)}
-.gB{position:relative;overflow:hidden;background:#0F0D17;height:146px;padding:16px 20px 0;box-sizing:border-box}.gB .row{position:relative;align-items:flex-start}.gB .logo{height:44px}
+.gB{position:relative;overflow:hidden;background:#0F0D17;height:164px;padding:14px 20px 0;box-sizing:border-box}.gB .row{position:relative;align-items:flex-start}.gB .logo{height:66px}
 .gHx{position:absolute;right:-40px;top:-24px;width:220px;height:200px;opacity:.14;pointer-events:none}
 .gA{width:38px;height:38px;border-radius:19px;background:#2A2440;color:#EDE8F8;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .gC{position:relative;z-index:2;margin:-72px 16px 0;background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:3px;box-shadow:0 10px 30px rgba(15,13,23,.12)}
@@ -72,7 +72,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .wd.today{background:#6D3FD6}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;background:#0F0D17;color:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;max-width:448px;margin:0 auto}
 .splash{position:fixed;inset:0;background:#0F0D17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:50}
-.splash img{width:200px;max-width:60vw;animation:resp 1.8s ease-in-out infinite}
+.splash img{width:280px;max-width:78vw;animation:resp 1.8s ease-in-out infinite}
 @keyframes resp{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1)}}
 .splash .bar{width:150px;height:3px;border-radius:2px;background:#2A2338;overflow:hidden;position:relative}
 .splash .bar i{position:absolute;top:0;left:-45%;width:45%;height:100%;border-radius:2px;background:linear-gradient(90deg,#6D3FD6,#B9A4F5);animation:barra 1.2s ease-in-out infinite}
@@ -915,7 +915,7 @@ function guardaToken(t){TOKEN=t;try{if(t)localStorage.setItem('tb_token',t);else
 var SPLM=['Preparando tu plan','Acomodando tus comidas','Cargando tu entrenamiento','Revisando tu progreso'],SPLT=null;
 function cargando(msg){document.getElementById('app').innerHTML='<div class="splash"><img src="'+LOGO+'" alt="Team Bautista"><span class="sl">Ciencia aplicada a tu físico</span><div class="bar"><i></i></div><span class="ms" id="splMsg">'+esc(msg||SPLM[0])+'</span></div>';if(SPLT)clearInterval(SPLT);if(msg)return;var k=0;SPLT=setInterval(function(){var el=document.getElementById('splMsg');if(!el){clearInterval(SPLT);SPLT=null;return;}k=(k+1)%SPLM.length;el.style.opacity=0;setTimeout(function(){el.textContent=SPLM[k];el.style.opacity=1;},350);},1500);}
 function vLogin(){var p2=LG.paso===2;
-  var h='<div class="hdr" style="padding:28px 20px 30px;align-items:center;text-align:center;gap:12px"><img class="logo" style="height:56px" src="'+LOGO+'" alt="Team Bautista"><span style="font-size:13px;color:#B9A4F5;font-weight:600">Ciencia aplicada a tu físico</span></div>';
+  var h='<div class="hdr" style="padding:28px 20px 30px;align-items:center;text-align:center;gap:12px"><img class="logo" style="height:76px" src="'+LOGO+'" alt="Team Bautista"><span style="font-size:13px;color:#B9A4F5;font-weight:600">Ciencia aplicada a tu físico</span></div>';
   h+='<div class="body" style="padding-top:22px"><div class="card" style="gap:14px;padding:22px 18px">';
   if(!p2){h+='<span class="big" style="font-size:22px">Entra a tu plan</span><span class="muted" style="line-height:1.45">Escribe el correo que le diste a tu coach. Te mandamos un código para entrar.</span><label for="lgCorreo" class="k">Correo</label><input id="lgCorreo" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" value="'+esc(LG.correo)+'" onkeydown="if(event.key===\'Enter\')pideCodigo()" style="height:50px;border:1px solid #E4DFEE;border-radius:12px;padding:0 14px;font:500 16px Inter,sans-serif">';}
   else{h+='<span class="big" style="font-size:22px">Revisa tu correo</span><span class="muted" style="line-height:1.45">Te mandamos un código de 6 dígitos a <b style="color:#0F0D17">'+esc(LG.correo)+'</b>. Si no lo ves, revisa en spam o correo no deseado.</span><label for="lgCodigo" class="k">Código</label><input id="lgCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" onkeydown="if(event.key===\'Enter\')verificaCodigo()" style="height:56px;border:1px solid #E4DFEE;border-radius:12px;padding:0 14px;font:700 26px Inter,sans-serif;letter-spacing:10px;text-align:center">';}
@@ -936,7 +936,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261204044301';
+var BUILD='20261204044846';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
