@@ -450,7 +450,6 @@ function vTecnica(){
   if(partes.length)h+='<div class="card"><span class="k" style="color:#0F0D17">Pautas clave</span>'+partes.map(function(p,n){return '<div style="display:flex;gap:10px;align-items:flex-start"><span class="badge" style="width:24px;height:24px;font-size:12px;border-radius:7px">'+(n+1)+'</span><span style="font-size:14px;line-height:1.45">'+esc(p.charAt(0).toUpperCase()+p.slice(1))+'.</span></div>';}).join('')+'</div>';
   if(!intro)h+='<div class="card"><span class="muted">Tu coach todavía no carga la técnica de este ejercicio.</span></div>';
   if(e.tecnica&&e.tecnica!=='-')h+='<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="muted">Técnica de intensidad</span><b>'+esc(e.tecnica)+'</b></div>';
-  if(t.video)h+='<a href="'+esc(t.video)+'" target="_blank" rel="noopener" class="btn" style="text-decoration:none">'+svg('M8 5v14l11-7z','#fff',18)+' Ver video de ejemplo</a>';
   h+='<button class="btn2" style="height:48px" onclick="cierraTec()">Volver al entreno</button></div>';
   return h;
 }
@@ -1005,7 +1004,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205154248';
+var BUILD='20261205154631';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
