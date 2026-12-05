@@ -1078,7 +1078,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205202123';
+var BUILD='20261205202352';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
@@ -1119,7 +1119,8 @@ document.addEventListener('touchcancel',finSw,{passive:true});
 var SALIR_T=null,ARMADO=false,SALIENDO=false;
 // Chrome solo respeta el 'atrás' de la página si se agregó después de que la persona tocó algo, por eso se arma con cada toque.
 function empuja(){try{history.pushState({tb:1},'');}catch(e){}}
-function guardia(){if(ARMADO||!D)return;ARMADO=true;empuja();}
+// Colchón de pasos hacia atrás: el navegador solo respeta los que se crean al tocar la pantalla, por eso se rellenan en cada toque.
+var DEP=0;function guardia(){if(!D)return;if(SALIENDO){SALIENDO=false;var x=document.getElementById('salirToast');if(x)x.remove();}while(DEP<6){empuja();DEP++;}}
 ['click','touchend','keydown'].forEach(function(ev){document.addEventListener(ev,guardia,true);});
 function atras(){
   if(D&&D.estado){if(D.estado==='formulario'&&FM&&FM.paso>0){fmIr(FM.paso-1);return true;}return false;}
@@ -1153,7 +1154,7 @@ function avisoSalir(){var t=document.getElementById('salirToast');if(t)t.remove(
   clearTimeout(SALIR_T);SALIR_T=setTimeout(function(){SALIENDO=false;var x=document.getElementById('salirToast');if(x)x.remove();},2200);}
 // Tocar fuera de un pop lo cierra
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='popV'&&D)atras();});
-window.addEventListener('popstate',function(){if(SALIENDO){history.back();return;}ARMADO=false;if(!D)return;var x=document.getElementById('salirToast');if(x)x.remove();clearTimeout(SALIR_T);if(atras())empuja();else{SALIENDO=true;avisoSalir();}});
+window.addEventListener('popstate',function(){DEP=Math.max(0,DEP-1);if(SALIENDO){history.back();return;}if(!D)return;var x=document.getElementById('salirToast');if(x)x.remove();clearTimeout(SALIR_T);if(!atras()){SALIENDO=true;avisoSalir();}});
 function boot(){try{DEMO=new URLSearchParams(location.search).get('demo')==='1';}catch(e){}
   var qc=correoLink();
   if(TOKEN&&qc){var lc=String(lsG('tb_correo')||'').toLowerCase();if(lc&&lc!==qc){var t0=TOKEN;guardaToken(null);try{api({accion:'salir',token:t0});}catch(e){}}}
