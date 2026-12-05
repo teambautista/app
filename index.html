@@ -446,8 +446,11 @@ function abreTec(b,i){S.yDet=window.pageYOffset||0;S.tec={b:b,i:i};window.scroll
 function cierraTec(){S.tec=null;render();irY(S.yDet);}
 var FOTOS_URL='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 function barraF(p){p=Math.max(0,Math.min(100,p||0));return '<div style="height:6px;border-radius:6px;background:#fff;overflow:hidden"><i style="display:block;height:100%;width:'+p+'%;background:'+(p>=100?'#2E9E6B':'#6D3FD6')+';border-radius:6px"></i></div>';}
-function fotoEj(f){f=String(f||'').trim();if(!f)return '';var par=f.indexOf('~')>=0,id=f.replace(/~/g,'').trim();if(!id)return '';
-  return '<div class="card" style="padding:0;overflow:hidden;gap:0"><div class="fotoEj"><img src="'+FOTOS_URL+id+'/0.jpg" alt="Posición inicial"><img src="'+FOTOS_URL+id+'/1.jpg" alt="Posición final"></div><div class="row" style="padding:10px 14px;font-size:12px;color:#5B5668"><span>'+(par?'Ejemplo parecido':'Inicio y final del movimiento')+'</span><span style="font-size:10px">Free Exercise DB</span></div></div>';}
+function urlFoto(u){u=String(u||'').trim();var m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);return m?'https://lh3.googleusercontent.com/d/'+m[1]:u;}
+function fotoEj(f){f=String(f||'').trim();if(!f)return '';var par=f.indexOf('~')>=0,id=f.replace(/~/g,'').trim();if(!id)return '';var propia=/^https?:\/\//i.test(id),imgs;
+  if(propia){imgs=id.split(/\s*\|\s*|\s+/).filter(Boolean).slice(0,2).map(urlFoto);}else imgs=[FOTOS_URL+id+'/0.jpg',FOTOS_URL+id+'/1.jpg'];
+  var leyenda=par?'Ejemplo parecido':propia?(imgs.length>1?'Inicio y final del movimiento':'Así se hace'):'Inicio y final del movimiento';
+  return '<div class="card" style="padding:0;overflow:hidden;gap:0"><div class="fotoEj">'+imgs.map(function(u,k){return '<img src="'+esc(u)+'" alt="'+(k?'Posición final':'Posición inicial')+'" loading="lazy">';}).join('')+'</div><div class="row" style="padding:10px 14px;font-size:12px;color:#5B5668"><span>'+leyenda+'</span>'+(propia?'':'<span style="font-size:10px">Free Exercise DB</span>')+'</div></div>';}
 function vTecnica(){
   var e=ejEf(S.tec.b,S.tec.i),t=(D.tecnica||{})[normEj(e.n)];if(!t){var ce=catEjDe(e.n);t=ce?{musculo:ce[1],sinergista:ce[2],video:ce[3],indicaciones:ce[4],foto:ce[5]}:{};}
   var txt=t.indicaciones||'',partes=txt.split(/[.:]\s+/).map(function(x){return x.replace(/[.:]$/,'').trim();}).filter(Boolean);
@@ -1081,7 +1084,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205211714';
+var BUILD='20261205220706';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
