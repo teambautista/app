@@ -9,6 +9,7 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
+<script>setTimeout(function(){if(window.TB_OK||!document.body)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:12%;z-index:99;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:sans-serif';d.innerHTML='<span style="color:#fff;font-weight:700;font-size:15px">Está tardando más de lo normal</span><button style="height:46px;width:220px;border:0;border-radius:14px;background:#6D3FD6;color:#fff;font-weight:700;font-size:15px" onclick="location.reload()">Reintentar</button>';document.body.appendChild(d);},15000);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -114,9 +115,12 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .a-ck{animation:tbCk .32s ease-out}
 @media (prefers-reduced-motion:reduce){[class*="a-"],.a-hijos>*{animation:none!important}.btn:active,.btn2:active,.chip:active,.ck:active,.seg button:active,.nav button:active,.exh:active{transform:none}}
 .franja{background:#EDE8F8;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.offl{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;background:#0F0D17;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;box-shadow:0 8px 24px rgba(15,13,23,.25)}
+.offl button{flex-shrink:0;height:34px;padding:0 12px;border:0;border-radius:10px;background:#6D3FD6;color:#fff;font-weight:700;font-size:12px}
 </style></head>
 <body><div id="app" class="app"><div class="splash"><img src="https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak" alt="Team Bautista"><span class="sl">La química de tu progreso</span><div class="bar"><i></i></div><span class="ms" id="splMsg">Cargando…</span></div></div>
 <script>
+window.TB_OK=1;
 var LOGO='https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak';
 var D=null,S={supl:{},sust:{},orden:{},ordOk:{},cardio:{},cambios:{},eq:null,tab:'inicio',dia:null,abierto:0,hechos:{},kg:{},rp:{},tipo:null,comidas:{},rest:0,ini:{},fin:{},verFin:null,verAlim:null,okOtro:{},pend:null};
 var DIAS=['LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO','DOMINGO'];
@@ -976,7 +980,7 @@ function cardAjustes(){var l0=(H.ajustes||[]).map(function(a,i){return {a:a,i:i}
 
 function render(){
   var y=window.scrollY,v=S.com?vComentario():(S.tab==='alim'&&S.opc)?vOpc():(S.tab==='alim'&&S.lib)?vLibres():(S.tab==='alim'&&S.eq)?vEquiv():(S.tab==='entreno'&&S.sus)?vSustituir():(S.tab==='entreno'&&S.tec)?vTecnica():S.tab==='entreno'?vEntreno():S.tab==='alim'?vAlim():S.tab==='prog'?vProg():S.tab==='check'?(S.ck?vCkPaso():vCheck()):vInicio();
-  document.getElementById('app').innerHTML=(DEMO?'<div style="background:#E0A526;color:#0F0D17;font-size:12px;font-weight:700;text-align:center;padding:6px">Modo prueba · sesión anterior inventada · no se guarda nada</div>':'')+v+nav()+(S.popK?vPopK():S.popO?vPopO():S.popR?vPopR():S.popPerf?vPopPerf():S.popAj?vPopAj():S.popAt?vPopAt():S.popPb?vPopPb():S.pend?vPop():S.pendA?vPopA():S.popC?vPopC():S.popP?vPopP():S.popW?vPopW():S.verFin!=null?vEntrenoFin():S.verAlim?vAlimFin():'');window.scrollTo(0,y);animar();guardaLocal();try{var cc=document.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}
+  document.getElementById('app').innerHTML=bannerOff()+(DEMO?'<div style="background:#E0A526;color:#0F0D17;font-size:12px;font-weight:700;text-align:center;padding:6px">Modo prueba · sesión anterior inventada · no se guarda nada</div>':'')+v+nav()+(S.popK?vPopK():S.popO?vPopO():S.popR?vPopR():S.popPerf?vPopPerf():S.popAj?vPopAj():S.popAt?vPopAt():S.popPb?vPopPb():S.pend?vPop():S.pendA?vPopA():S.popC?vPopC():S.popP?vPopP():S.popW?vPopW():S.verFin!=null?vEntrenoFin():S.verAlim?vAlimFin():'');window.scrollTo(0,y);animar();guardaLocal();try{var cc=document.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}
 }
 function fallo(msg){document.getElementById('app').innerHTML='<div class="center"><img src="'+LOGO+'" alt="Team Bautista" style="height:46px;background:#0F0D17;border-radius:12px;padding:8px 12px"><span class="big" style="font-size:18px">Ups</span><span class="muted">'+esc(msg)+'</span><button class="btn2" style="margin-top:8px" onclick="location.reload()">Intentar de nuevo</button>'+(TOKEN?'<button onclick="salir()" style="border:0;background:none;color:#6D3FD6;font-weight:600;font-size:13px">Cerrar sesión</button>':'')+'</div>';}
 var API='https://script.google.com/macros/s/AKfycbzblf7HEwIj_TYzQ3V-v5r1skSHCMAHOtLt9gWSHKDRfgMcNLzWdIySVw0ETtK4e-f0GA/exec';
@@ -1011,7 +1015,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205162606';
+var BUILD='20261205190812';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
@@ -1088,9 +1092,22 @@ function boot(){try{DEMO=new URLSearchParams(location.search).get('demo')==='1';
   var qc=correoLink();
   if(TOKEN&&qc){var lc=String(lsG('tb_correo')||'').toLowerCase();if(lc&&lc!==qc){var t0=TOKEN;guardaToken(null);try{api({accion:'salir',token:t0});}catch(e){}}}
   if(!TOKEN){if(!autoCodigo())vLogin();return;}
-  cargando();var listo=false,tmo=setTimeout(function(){if(!listo){listo=true;falloRed();}},20000);
+  var cache=leeDGuardado(qc);cargando();var listo=false,sinRed=function(){if(cache){usaGuardado(cache);}else falloRed();},tmo=setTimeout(function(){if(!listo){listo=true;sinRed();}},cache?8000:20000);
   api({accion:'datos',token:TOKEN}).then(function(d){if(listo)return;listo=true;clearTimeout(tmo);if(d&&d.error==='SIN_SESION'){sesionVencida();return;}if(!d||d.error)return fallo(d?d.error:'Error');if(qc&&d&&d.correo&&String(d.correo).toLowerCase()!==qc){var t1=TOKEN;guardaToken(null);try{api({accion:'salir',token:t1});}catch(e){}LG={paso:1,correo:qc,env:false,err:'',info:''};if(!autoCodigo())vLogin();return;}
-    D=d;CLAVE=d.correo||'yo';try{localStorage.setItem('tb_estado',d.estado||'plan');localStorage.setItem('tb_correo',String(d.correo||'').toLowerCase());}catch(x){}if(d.estado){cargaFM();renderF();return;}cargaLocal();cargaHist();if(DEMO)demoHist();cargaCola();if(d.ajustes)H.ajustes=d.ajustes;render();siguientePop();vaciaCola();cargaHistorial();}).catch(function(){if(listo)return;listo=true;clearTimeout(tmo);falloRed();});}
+    D=d;CLAVE=d.correo||'yo';try{localStorage.setItem('tb_estado',d.estado||'plan');localStorage.setItem('tb_correo',String(d.correo||'').toLowerCase());}catch(x){}if(d.estado){cargaFM();renderF();return;}guardaD(d);cargaLocal();cargaHist();if(DEMO)demoHist();cargaCola();if(d.ajustes)H.ajustes=d.ajustes;render();siguientePop();vaciaCola();cargaHistorial();}).catch(function(){if(listo)return;listo=true;clearTimeout(tmo);sinRed();});}
+// ===== Plan guardado para usar sin señal =====
+var OFFLINE=false;
+function hoyLocal(){var d=new Date();return {txt:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dow:(d.getDay()+6)%7+1};}
+function guardaD(d){if(DEMO||!d||d.estado)return;try{localStorage.setItem('tb_D',JSON.stringify({c:String(d.correo||'').toLowerCase(),t:Date.now(),d:d}));}catch(e){}}
+function leeDGuardado(qc){if(DEMO)return null;try{var x=JSON.parse(localStorage.getItem('tb_D')||'null');if(!x||!x.d)return null;var lc=String(lsG('tb_correo')||'').toLowerCase();if(qc&&x.c!==qc)return null;if(lc&&x.c&&x.c!==lc)return null;return x;}catch(e){return null;}}
+function usaGuardado(x){if(SPLT){clearInterval(SPLT);SPLT=null;}var d=x.d,h=hoyLocal();d.hoyTxt=h.txt;d.hoyDow=h.dow;D=d;CLAVE=d.correo||'yo';OFFLINE=true;cargaLocal();cargaHist();cargaCola();if(d.ajustes)H.ajustes=d.ajustes;render();}
+function bannerOff(){if(!OFFLINE)return '';return '<div class="offl" role="status"><span style="flex:1">Sin señal · estás viendo tu plan guardado. Lo que marques se enviará al volver la conexión.</span><button onclick="reconecta()">Reintentar</button></div>';}
+var RECON=false;
+function reconecta(){if(!OFFLINE||RECON||!TOKEN)return;RECON=true;var ok=false,t=setTimeout(function(){if(!ok){RECON=false;}},15000);
+  api({accion:'datos',token:TOKEN}).then(function(d){ok=true;clearTimeout(t);RECON=false;if(!d||d.error||d.estado)return;var tab=S.tab;D=d;guardaD(d);OFFLINE=false;if(d.ajustes)H.ajustes=d.ajustes;cargaLocal();S.tab=tab;render();vaciaCola();cargaHistorial();}).catch(function(){ok=true;clearTimeout(t);RECON=false;});}
+window.addEventListener('online',function(){vaciaCola();setTimeout(reconecta,1500);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&OFFLINE)reconecta();});
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
 function falloRed(){if(SPLT){clearInterval(SPLT);SPLT=null;}document.getElementById('app').innerHTML='<div class="splash"><img src="'+LOGO+'" alt="Team Bautista" onerror="this.style.display=\'none\'"><span class="sl">La química de tu progreso</span><span style="color:#fff;font-weight:800;font-size:18px;margin-top:18px">No hay conexión</span><span class="ms" style="max-width:260px;text-align:center;line-height:1.5">Revisa tus datos o tu wifi e intenta de nuevo.</span><button class="btn" style="margin-top:14px;width:220px" onclick="location.reload()">Reintentar</button></div>';}
 boot();
 </script></body></html>
