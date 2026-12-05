@@ -116,6 +116,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 @media (prefers-reduced-motion:reduce){[class*="a-"],.a-hijos>*{animation:none!important}.btn:active,.btn2:active,.chip:active,.ck:active,.seg button:active,.nav button:active,.exh:active{transform:none}}
 .franja{background:#EDE8F8;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
 .offl{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;background:#0F0D17;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;box-shadow:0 8px 24px rgba(15,13,23,.25)}
+.offl .giro{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:giro .8s linear infinite}@keyframes giro{to{transform:rotate(360deg)}}
 .offl button{flex-shrink:0;height:34px;padding:0 12px;border:0;border-radius:10px;background:#6D3FD6;color:#fff;font-weight:700;font-size:12px}
 </style></head>
 <body><div id="app" class="app"><div class="splash"><img src="https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak" alt="Team Bautista"><span class="sl">La química de tu progreso</span><div class="bar"><i></i></div><span class="ms" id="splMsg">Cargando…</span></div></div>
@@ -1015,7 +1016,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205190812';
+var BUILD='20261205191611';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
@@ -1101,10 +1102,14 @@ function hoyLocal(){var d=new Date();return {txt:d.getFullYear()+'-'+String(d.ge
 function guardaD(d){if(DEMO||!d||d.estado)return;try{localStorage.setItem('tb_D',JSON.stringify({c:String(d.correo||'').toLowerCase(),t:Date.now(),d:d}));}catch(e){}}
 function leeDGuardado(qc){if(DEMO)return null;try{var x=JSON.parse(localStorage.getItem('tb_D')||'null');if(!x||!x.d)return null;var lc=String(lsG('tb_correo')||'').toLowerCase();if(qc&&x.c!==qc)return null;if(lc&&x.c&&x.c!==lc)return null;return x;}catch(e){return null;}}
 function usaGuardado(x){if(SPLT){clearInterval(SPLT);SPLT=null;}var d=x.d,h=hoyLocal();d.hoyTxt=h.txt;d.hoyDow=h.dow;D=d;CLAVE=d.correo||'yo';OFFLINE=true;cargaLocal();cargaHist();cargaCola();if(d.ajustes)H.ajustes=d.ajustes;render();}
-function bannerOff(){if(!OFFLINE)return '';return '<div class="offl" role="status"><span style="flex:1">Sin señal · estás viendo tu plan guardado. Lo que marques se enviará al volver la conexión.</span><button onclick="reconecta()">Reintentar</button></div>';}
-var RECON=false;
-function reconecta(){if(!OFFLINE||RECON||!TOKEN)return;RECON=true;var ok=false,t=setTimeout(function(){if(!ok){RECON=false;}},15000);
-  api({accion:'datos',token:TOKEN}).then(function(d){ok=true;clearTimeout(t);RECON=false;if(!d||d.error||d.estado)return;var tab=S.tab;D=d;guardaD(d);OFFLINE=false;if(d.ajustes)H.ajustes=d.ajustes;cargaLocal();S.tab=tab;render();vaciaCola();cargaHistorial();}).catch(function(){ok=true;clearTimeout(t);RECON=false;});}
+var RECON=false,RECF=false,RECN=0;
+function txtOff(){return '<span style="flex:1">'+(RECON?'Buscando conexión…':RECF?'Sigue sin señal. Vuelve a intentar en un momento.':'Sin señal · estás viendo tu plan guardado. Lo que marques se enviará al volver la conexión.')+'</span><button onclick="reconecta(1)"'+(RECON?' disabled style="opacity:.6"':'')+'>'+(RECON?'<span class="giro"></span>':'Reintentar')+'</button>';}
+function bannerOff(){if(!OFFLINE)return '';return '<div class="offl" role="status">'+txtOff()+'</div>';}
+function pintaOff(){var b=document.querySelector('.offl');if(b)b.innerHTML=txtOff();}
+function reconecta(aMano){if(!OFFLINE||!TOKEN)return;if(RECON)return;RECON=true;RECF=false;pintaOff();var n=++RECN,fin=false;
+  var falla=function(){if(fin||n!==RECN)return;fin=true;RECON=false;if(aMano){RECF=true;pintaOff();setTimeout(function(){if(!RECON){RECF=false;pintaOff();}},4000);}else pintaOff();};
+  var t=setTimeout(falla,12000);
+  api({accion:'datos',token:TOKEN}).then(function(d){if(fin||n!==RECN)return;fin=true;clearTimeout(t);RECON=false;if(!d||d.error||d.estado){RECF=!!aMano;pintaOff();return;}var tab=S.tab;D=d;guardaD(d);OFFLINE=false;RECF=false;if(d.ajustes)H.ajustes=d.ajustes;cargaLocal();S.tab=tab;render();vaciaCola();cargaHistorial();}).catch(function(){clearTimeout(t);falla();});}
 window.addEventListener('online',function(){vaciaCola();setTimeout(reconecta,1500);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&OFFLINE)reconecta();});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
