@@ -31,6 +31,7 @@ img,svg{-webkit-user-drag:none;pointer-events:none}
 .gC .gT{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.gC .pill{background:#F3EFFB;color:#6D3FD6;padding:5px 10px;border-radius:999px}
 .fqs{background:#fff;border:1px solid #0F0D17;border-radius:20px;padding:2px 16px 6px}.fq{display:flex;flex-direction:column;gap:10px;padding:16px 0;border-top:1px solid #F0ECF7}.fq:first-child{border-top:0}.fqE{box-shadow:inset 3px 0 0 #D64545;padding-left:12px;margin-left:-16px;padding-left:13px}
 .fmBar{position:sticky;bottom:0;z-index:5;background:#fff;border-top:1px solid #ECE8F3;margin:4px -16px -16px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.fotoEj{position:relative;aspect-ratio:4/3;background:#F6F4FA}.fotoEj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fotoEj img+img{animation:fotoAlt 2.4s infinite steps(1)}@keyframes fotoAlt{0%{opacity:0}50%{opacity:1}}
 .gX{width:40px;height:40px;border-radius:12px;border:1.5px solid #4A4166;background:transparent;display:flex;align-items:center;justify-content:center}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .logo{height:58px;width:auto;display:block;align-self:flex-start;object-fit:contain;max-width:100%}
@@ -436,11 +437,14 @@ function progCardio(){var hoy=D.hoyTxt,hi=hoyIdx(),lun=addDias(hoy,-hi),ps=0,hs=
 function normEj(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');}
 function abreTec(b,i){S.yDet=window.pageYOffset||0;S.tec={b:b,i:i};window.scrollTo(0,0);render();}
 function cierraTec(){S.tec=null;render();irY(S.yDet);}
+var FOTOS_EJ={'crunch abdominal en maquina':'Ab_Crunch_Machine'},FOTOS_URL='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+function fotoEj(n){var k=String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(),id=FOTOS_EJ[k];if(!id)return '';
+  return '<div class="card" style="padding:0;overflow:hidden;gap:0"><div class="fotoEj"><img src="'+FOTOS_URL+id+'/0.jpg" alt="Posición inicial"><img src="'+FOTOS_URL+id+'/1.jpg" alt="Posición final"></div><div class="row" style="padding:10px 14px;font-size:12px;color:#5B5668"><span>Inicio y final del movimiento</span><span style="font-size:10px">Free Exercise DB</span></div></div>';}
 function vTecnica(){
   var e=ejEf(S.tec.b,S.tec.i),t=(D.tecnica||{})[normEj(e.n)];if(!t){var ce=catEjDe(e.n);t=ce?{musculo:ce[1],sinergista:ce[2],video:ce[3],indicaciones:ce[4]}:{};}
   var txt=t.indicaciones||'',partes=txt.split(/[.:]\s+/).map(function(x){return x.replace(/[.:]$/,'').trim();}).filter(Boolean);
   var intro=partes.shift()||'',mus=t.musculo||e.musculo||'',sin=(t.sinergista&&t.sinergista!=='-')?t.sinergista:(e.sinergista&&e.sinergista!=='-'?e.sinergista:'');
-  var h=hdrG(gCerrar('cierraTec()'),esc(e.n),'','Técnica','',(mus?'<span class="pill">'+esc(cap(mus))+'</span>':'')+(sin?'<span class="pill">+ '+esc(cap(sin))+'</span>':''))+'<div class="body">';
+  var h=hdrG(gCerrar('cierraTec()'),esc(e.n),'','Técnica','',(mus?'<span class="pill">'+esc(cap(mus))+'</span>':'')+(sin?'<span class="pill">+ '+esc(cap(sin))+'</span>':''))+'<div class="body">'+fotoEj(e.n);
   if(intro)h+='<div class="card"><span class="k" style="color:#0F0D17">En qué consiste</span><span style="font-size:14px;line-height:1.5">'+esc(intro)+'.</span></div>';
   h+='<div class="card"><span class="k" style="color:#0F0D17">Ritmo en cada repetición</span><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'+[['2-3 s','Excéntrica'],['0.5 s','Cambio de dirección'],['1 s','Concéntrica']].map(function(x){return '<div style="background:#EDE8F8;border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px"><span class="big" style="font-size:17px;color:#6D3FD6">'+x[0]+'</span><span style="font-size:11px;color:#5B5668;font-weight:600;line-height:1.2">'+x[1]+'</span></div>';}).join('')+'</div><span style="font-size:13px;color:#5B5668;line-height:1.45">Controla el movimiento en todas las reps, sin rebotes ni impulso.</span></div>';
   if(partes.length)h+='<div class="card"><span class="k" style="color:#0F0D17">Pautas clave</span>'+partes.map(function(p,n){return '<div style="display:flex;gap:10px;align-items:flex-start"><span class="badge" style="width:24px;height:24px;font-size:12px;border-radius:7px">'+(n+1)+'</span><span style="font-size:14px;line-height:1.45">'+esc(p.charAt(0).toUpperCase()+p.slice(1))+'.</span></div>';}).join('')+'</div>';
@@ -1001,7 +1005,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205153628';
+var BUILD='20261205154248';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
