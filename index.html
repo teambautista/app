@@ -20,7 +20,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 img,svg{-webkit-user-drag:none;pointer-events:none}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
 .hdr{background:#0F0D17;padding:20px 20px 22px;min-height:146px;justify-content:space-between;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;z-index:20;box-shadow:0 6px 16px rgba(15,13,23,.18)}
-.gB{position:relative;overflow:hidden;background:#0F0D17;height:164px;padding:14px 20px 0;box-sizing:border-box}.gB .row{position:relative;align-items:flex-start}.gB .logo{height:66px}
+.gB{position:relative;overflow:hidden;background:#0F0D17;height:164px;padding:14px 20px 0;box-sizing:border-box}.gB::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cg fill='none' stroke='%23B9A4F5' stroke-width='1.5'%3E%3Cpolygon points='28,2 54,17 54,47 28,62 2,47 2,17'/%3E%3Cline x1='28' y1='62' x2='28' y2='97'/%3E%3C/g%3E%3C/svg%3E") center top/56px 97px;opacity:.07;pointer-events:none}
+.gB::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 30%,rgba(109,63,214,.38),rgba(15,13,23,0) 60%);pointer-events:none}
+.gB>*{position:relative;z-index:1}
+.gB .gHx{display:none}
+.gB .logo{mix-blend-mode:lighten}
+.gB .row{position:relative;align-items:flex-start}.gB .logo{height:66px}
 .gHx{position:absolute;right:-40px;top:-24px;width:220px;height:200px;opacity:.14;pointer-events:none}
 .gA{position:relative;border:2px solid #B9A4F5;padding:0;font-family:inherit;width:46px;height:46px;border-radius:23px;background:#6D3FD6;color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 4px rgba(185,164,245,.18);cursor:pointer}.gA:active{transform:scale(.94)}
 .gDot{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:7px;background:#E0A526;box-shadow:0 0 0 2px #0F0D17}
@@ -1092,7 +1097,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261205235457';
+var BUILD='20261206000933';
 function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
