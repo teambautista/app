@@ -1100,10 +1100,11 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261206011051';
-function checaVersion(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
+var BUILD='20261206011250';
+function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
+function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion();if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checaVersion(true);if(D)vaciaCola();if(D&&!D.estado&&Date.now()-(window._lastH||0)>60000)cargaHistorial();}});
 // ===== Deslizar a los lados para cambiar de pestaña =====
 var SW=null,GOSW=null;
 function puedeDeslizar(el){if(!D||S.popAj||S.popAt||S.popPb||S.ck||S.popK||S.popO||S.popR||S.popPerf||S.sus||S.tec||S.com||S.eq||S.opc||S.lib||S.pend||S.pendA||S.popC||S.popP||S.popW||S.verFin!=null||S.verAlim)return false;
@@ -1184,7 +1185,7 @@ function boot(){try{DEMO=new URLSearchParams(location.search).get('demo')==='1';
   var qc=correoLink();
   if(TOKEN&&qc){var lc=String(lsG('tb_correo')||'').toLowerCase();if(lc&&lc!==qc){var t0=TOKEN;guardaToken(null);try{api({accion:'salir',token:t0});}catch(e){}}}
   if(!TOKEN){if(!autoCodigo())vLogin();return;}
-  var cache=leeDGuardado(qc);cargando();var listo=false,sinRed=function(){if(OFFLINE){ACT=false;pintaOff();}else if(cache){usaGuardado(cache);}else falloRed();},tmo=setTimeout(function(){if(!listo){listo=true;sinRed();}},cache?30000:20000);if(cache)setTimeout(function(){if(!listo){ACT=true;usaGuardado(cache);}},4000);
+  var cache=leeDGuardado(qc);cargando();var listo=false,sinRed=function(){if(OFFLINE){ACT=false;render();}else if(cache){usaGuardado(cache);}else falloRed();},tmo=setTimeout(function(){if(!listo){listo=true;sinRed();}},cache?30000:20000);if(cache)setTimeout(function(){if(!listo){ACT='s';usaGuardado(cache);}},0);
   api({accion:'datos',token:TOKEN}).then(function(d){if(listo&&!(OFFLINE&&d&&!d.error&&!d.estado))return;listo=true;clearTimeout(tmo);ACT=false;OFFLINE=false;if(d&&d.error==='SIN_SESION'){sesionVencida();return;}if(!d||d.error)return fallo(d?d.error:'Error');if(qc&&d&&d.correo&&String(d.correo).toLowerCase()!==qc){var t1=TOKEN;guardaToken(null);try{api({accion:'salir',token:t1});}catch(e){}LG={paso:1,correo:qc,env:false,err:'',info:''};if(!autoCodigo())vLogin();return;}
     D=d;CLAVE=d.correo||'yo';try{localStorage.setItem('tb_estado',d.estado||'plan');localStorage.setItem('tb_correo',String(d.correo||'').toLowerCase());}catch(x){}if(d.estado){cargaFM();renderF();return;}guardaD(d);cargaLocal();cargaHist();if(DEMO)demoHist();cargaCola();if(d.ajustes)H.ajustes=d.ajustes;try{render();siguientePop();}catch(er){fallo('No se pudo mostrar tu plan ('+(er&&er.message||er)+'). Mándale captura de esto a tu coach.');return;}vaciaCola();cargaHistorial();}).catch(function(){if(listo)return;listo=true;clearTimeout(tmo);sinRed();});}
 // ===== Plan guardado para usar sin señal =====
@@ -1195,7 +1196,7 @@ function leeDGuardado(qc){if(DEMO)return null;try{var x=JSON.parse(localStorage.
 function usaGuardado(x){if(SPLT){clearInterval(SPLT);SPLT=null;}var d=x.d,h=hoyLocal();d.hoyTxt=h.txt;d.hoyDow=h.dow;D=d;CLAVE=d.correo||'yo';OFFLINE=true;cargaLocal();cargaHist();cargaCola();if(d.ajustes)H.ajustes=d.ajustes;render();}
 var RECON=false,RECF=false,RECN=0,ACT=false;
 function txtOff(){if(ACT)return '<span style="flex:1">Actualizando tu plan… Mientras, ya puedes usar el que tienes guardado.</span><span class="giro" style="margin-right:8px"></span>';return '<span style="flex:1">'+(RECON?'Buscando conexión…':RECF?'Sigue sin señal. Vuelve a intentar en un momento.':'Sin señal · estás viendo tu plan guardado. Lo que marques se enviará al volver la conexión.')+'</span><button onclick="reconecta(1)"'+(RECON?' disabled style="opacity:.6"':'')+'>'+(RECON?'<span class="giro"></span>':'Reintentar')+'</button>';}
-function bannerOff(){if(!OFFLINE)return '';return '<div class="offl" role="status">'+txtOff()+'</div>';}
+function bannerOff(){if(!OFFLINE||ACT==='s')return '';return '<div class="offl" role="status">'+txtOff()+'</div>';}
 function pintaOff(){var b=document.querySelector('.offl');if(b)b.innerHTML=txtOff();}
 function reconecta(aMano){if(!OFFLINE||!TOKEN)return;if(RECON||ACT)return;RECON=true;RECF=false;pintaOff();var n=++RECN,fin=false;
   var falla=function(){if(fin||n!==RECN)return;fin=true;RECON=false;if(aMano){RECF=true;pintaOff();setTimeout(function(){if(!RECON){RECF=false;pintaOff();}},4000);}else pintaOff();};
