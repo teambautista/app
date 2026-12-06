@@ -677,7 +677,7 @@ function barraMacro(l,v,o,col){var pc=o?Math.round(v/o*100):0;return '<div style
 function vAlimFin(){var t=S.verAlim,dd=D.alim.dias[t]||{comidas:[]},o=dd.objetivo||{kcal:0,p:0,g:0,c:0},s=sumaAlim(t);
   var h=cabezaPop('#2E9E6B','Alimentación completada','Brutal, cumpliste tu alimentación','Día de '+esc(t.toLowerCase())+' · '+s.n+' de '+dd.comidas.length+' comidas');
   h+=cuadros([[s.n+'/'+dd.comidas.length,'Comidas'],[fmt(s.kcal),'kcal de '+fmt(o.kcal)]]);
-  h+='<div style="background:#F6F4FA;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px"><span class="k" style="color:#0F0D17">Tus macros de hoy vs tu objetivo</span>'+barraMacro('Proteína',s.p,o.p,'#6D3FD6')+barraMacro('Grasas',s.g,o.g,'#E0A526')+barraMacro('Carbos',s.c,o.c,'#1F8F80')+'</div>';
+  h+='<div style="background:#F6F4FA;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px"><span class="k" style="color:#0F0D17">Tus macros de hoy vs tu objetivo</span>'+barraMacro('Proteína',s.p,o.p,'#6D3FD6')+barraMacro('Grasas',s.g,o.g,'#B9A4F5')+barraMacro('Carbos',s.c,o.c,'#0F0D17')+'</div>';
   h+='<button class="btn" onclick="S.verAlim=null;go(\'inicio\')">Ir al inicio</button><button class="btn2" style="height:48px;width:100%" onclick="S.verAlim=null;render()">Cerrar</button>';
   return hoja(h);}
 var CRON=true;try{CRON=localStorage.getItem('tb_cron')!=='0';}catch(e){}
@@ -1199,7 +1199,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261206203322';
+var BUILD='20261206204456';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
