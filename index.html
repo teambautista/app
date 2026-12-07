@@ -130,6 +130,7 @@ h1{margin:0;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;col
 .offl{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;background:#0F0D17;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.35;box-shadow:0 8px 24px rgba(15,13,23,.25)}
 .offl .giro{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:giro .8s linear infinite}@keyframes giro{to{transform:rotate(360deg)}}
 .offl button{flex-shrink:0;height:34px;padding:0 12px;border:0;border-radius:10px;background:#6D3FD6;color:#fff;font-weight:700;font-size:12px}
+#popAjC>*{flex-shrink:0}
 </style></head>
 <body><div id="app" class="app"><div class="splash"><img src="https://lh3.googleusercontent.com/d/1fXBZqZ5rX0UDl7qNjjQJMrXTOIP-Xyak" alt="Team Bautista"><span class="sl">La química de tu progreso</span><div class="bar"><i></i></div><span class="ms" id="splMsg">Cargando…</span></div></div>
 <script>
@@ -1199,7 +1200,7 @@ function vPopAj(){var a=S.popAj,areas=String(a.areas||'').split(/\s*[·,;]\s*/).
   return hoja('<span style="width:48px;height:48px;border-radius:24px;background:#EDE8F8;display:flex;align-items:center;justify-content:center">'+svg('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z','#6D3FD6',22)+'</span><span class="big" style="font-size:21px">Tu coach actualizó tu plan</span><span class="muted" style="font-size:13px">'+(a.desde?'Aplica desde el '+esc(fLarga(a.desde)):'Ya está en tu app')+(det.length?' · '+det.length+(det.length===1?' cambio':' cambios'):'')+'</span>'
     +(a.nota?'<div style="background:#EDE8F8;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:#0F0D17"><span class="k" style="display:block;margin-bottom:4px;color:#6D3FD6">Nota de tu coach</span>'+esc(a.nota)+'</div>':'')
     +bloques
-    +'<button class="btn" onclick="cierraAj()">Entendido</button>');}
+    +'<div style="position:sticky;bottom:-20px;margin:0 -18px -20px;padding:12px 18px 20px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 14px);flex-shrink:0"><button class="btn" style="height:58px;font-size:17px;flex-shrink:0" onclick="cierraAj()">Entendido</button></div>').replace('class="card" role="dialog"','class="card" role="dialog" id="popAjC"');}
 function vPopAt(){var d=S.popAt.d;return hoja('<span style="width:48px;height:48px;border-radius:24px;background:#FBE3E3;display:flex;align-items:center;justify-content:center">'+svg('M5 5h14v15H5zM5 10h14M9 3v4M15 3v4','#D64545',22)+'</span><span class="big" style="font-size:21px">Tu check-in va atrasado</span><span style="font-size:14px;line-height:1.5;color:#5B5668">Tu revisión era hace <b style="color:#0F0D17">'+d+(d===1?' día':' días')+'</b>. Entre más pronto lo mandes, más pronto ajusta tu coach tu plan. Son unos 5 minutos.</span><button class="btn" onclick="S.popAt=null;go(\'check\')">Hacer mi check-in ahora</button><button class="btn2" style="height:48px" onclick="S.popAt=null;render();siguientePop()">Más tarde</button>');}
 function vPopPb(){var p=S.popPb;return hoja('<span style="width:48px;height:48px;border-radius:24px;background:#FBF1DC;display:flex;align-items:center;justify-content:center">'+svg('M13 4a2 2 0 1 0 0 .01M9 21l2-6 2 2v5M7 13l2-4 3-1 2 3 3 1','#B07A12',22)+'</span><span class="big" style="font-size:21px">Nota de tu coach</span><span style="font-size:14px;line-height:1.5;color:#5B5668">La semana pasada promediaste <b style="color:#0F0D17">'+fmt(p.p)+' pasos</b> y tu meta es <b style="color:#0F0D17">'+fmt(p.meta)+'</b>. Intenta sumar una caminata de 15 minutos al día: después de comer funciona muy bien.</span><button class="btn" onclick="S.popPb=null;render();siguientePop()">Entendido</button>');}
 function cardAjustes(){var l0=(H.ajustes||[]).map(function(a,i){return {a:a,i:i};}).reverse(),l=l0.slice(0,S.verAjs?30:3);if(!l.length)return '';
@@ -1242,7 +1243,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207204124';
+var BUILD='20261207204309';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
@@ -1310,7 +1311,7 @@ function atras(){
   if(S.popO){S.popO=null;render();return true;}
   if(S.popR){if(S.popR===2)S.popPerf=1;S.popR=0;render();return true;}
   if(S.popPerf){S.popPerf=S.popPerf===1?0:1;render();return true;}
-  if(S.popAj){cierraAj();return true;}
+  if(S.popAj){if(S.popAj.ver)cierraAj();else{var bt=document.querySelector('#popAjC .btn');if(bt){bt.animate&&bt.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:350});try{bt.scrollIntoView({block:'end',behavior:'smooth'});}catch(e){}}}return true;}
   if(S.popAt){S.popAt=null;render();siguientePop();return true;}
   if(S.popPb){S.popPb=null;render();siguientePop();return true;}
   if(S.sus){cierraSus();return true;}
