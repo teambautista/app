@@ -903,7 +903,7 @@ function ckPasos(){var et=String(D.perfil.etapa||'').toUpperCase(),def=et.indexO
     {k:'Nivel de hambre general',t:'Nivel de hambre',tipo:'esc',izq:'Muy poca',der:'Muy intensa',req:1}];
   var p3=[{k:'Nivel de energía diaria',t:'Energía durante el día',tipo:'esc',izq:'Muy baja',der:'Muy alta',req:1},{k:'Calidad de sueño',t:'Calidad de sueño',tipo:'esc',izq:'Muy malo',der:'Muy reparador',req:1},
     {k:'Horas de sueño promedio',t:'Horas de sueño por noche',tipo:'opc',ops:['Menos de 5 hrs','5-6 hrs','6-7 hrs','7-8 hrs','8+ hrs'],req:1},{k:'Nivel de estrés',t:'Estrés',tipo:'esc',izq:'Muy poco',der:'Muy alto',req:1},
-    {k:'Nivel de motivación en general',t:'Motivación',tipo:'esc',izq:'Muy baja',der:'Muy alta',req:1}];
+    {k:'Nivel de motivación en general',t:'Motivación',tipo:'esc',izq:'Muy baja',der:'Muy alta',req:1},{k:'Nivel de concentración',t:'Concentración y enfoque',tipo:'esc',izq:'Muy baja',der:'Muy alta',req:1}];
   if(def)p3=p3.concat([{k:'Nivel de libido',t:'Libido',ayuda:'Opcional',tipo:'esc',izq:'Muy baja',der:'Muy alta'},{k:'Nivel de irritabilidad',t:'Irritabilidad',tipo:'esc',izq:'Muy tranquilo/a',der:'Muy irritable',req:1},{k:'¿Has presentado frío corporal',t:'¿Has sentido frío corporal seguido?',tipo:'opc',ops:['Sí','No'],req:1}]);
   var p4=[{k:'¿Has tenido alguno de estos problemas',t:'¿Tuviste alguno de estos problemas digestivos?',tipo:'multi',ops:['Inflamación abdominal frecuente','Estreñimiento','Diarrea','Gases excesivos','Ninguno'],sol:'Ninguno',req:1},
     {k:'¿Qué tan definido',t:'¿Cómo te ves de definido/a?',tipo:'opc',ops:['Más definido/a','Igual','Menos definido/a'],req:1},
@@ -1225,7 +1225,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207183907';
+var BUILD='20261207195031';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
