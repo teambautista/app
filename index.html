@@ -603,7 +603,7 @@ function vTecnica(){
 var CLAVE='';
 var RAPIDAS={ej:['Me dolió algo','Subí el peso','Se sintió muy pesado','Se sintió muy ligero','No había máquina','Mala técnica, quiero revisarla'],co:['No me la acabé','Me quedé con hambre','Cambié un alimento','Comí fuera','Me cayó pesado','Me sobró comida']};
 function abreCom(t,a,i){S.yDet=window.pageYOffset||0;var o={t:t,txt:'',sel:{},enviado:false,env:false};
-  if(t==='ej'){var bl=D.entreno.bloques[a],e=ejEf(a,i),dd=diasEntreno().filter(function(d){return d.b===a;})[0];o.tipo='Ejercicio';o.item=e.n;o.dia=(dd?cap(dd.dia)+' · ':'')+cap(bl.titulo);}
+  if(t==='ej'){var bl=D.entreno.bloques[a],e=ejEf(a,i),dd=diasEntreno().filter(function(d){return d.b===a;})[0];o.tipo='Ejercicio';o.item=e.n;o.dia=cap(diaDe(D.hoyTxt))+' · '+cap(bl.titulo)+(dd&&dd.i!==hoyIdx()?' (entreno del '+String(dd.dia).toLowerCase()+')':'');}
   else{var c=D.alim.dias[a].comidas[i];o.tipo='Comida';o.item=c.nombre;o.dia='Día de '+String(a).toLowerCase();}
   S.com=o;window.scrollTo(0,0);render();}
 function cierraCom(){S.com=null;render();irY(S.yDet);}
@@ -1224,7 +1224,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207022514';
+var BUILD='20261207182501';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
