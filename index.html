@@ -486,7 +486,7 @@ function vProg(){ejemploH();var tabs=[['res','Resumen'],['peso','Peso'],['fza','
   h+=S.progTab==='cardio'?progCardio():S.progTab==='peso'?progPeso():S.progTab==='fza'?progFuerza():S.progTab==='pasos'?progPasos():progResumen();if(S.progTab==='res')h+=cardAjustes();
   h+='<div class="card" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Sesión iniciada como</span><b style="font-size:14px">'+esc(D.correo||'')+'</b><button class="btn2" style="margin-top:6px;height:44px" onclick="salir()">Cerrar sesión</button></div>';
   return h+'</div>';}
-function desdeFase(){var e=String(D.perfil.etapa||'').toUpperCase().trim();if(!e)return 'Desde el inicio';var m={'DEFINICIÓN':'de la definición','DEFINICION':'de la definición','VOLUMEN':'del volumen','MANTENIMIENTO':'del mantenimiento','RECOMPOSICIÓN':'de la recomposición','RECOMPOSICION':'de la recomposición'};return 'Desde el inicio '+(m[e]||'de '+e.toLowerCase());}
+function desdeFase(){var e=String(D.perfil.etapa||'').toUpperCase().trim();if(!e)return 'Desde el inicio';var m={'DEFINICIÓN':'de la definición','DEFINICION':'de la definición','VOLUMEN':'del volumen','MANTENIMIENTO':'del mantenimiento','RECOMPOSICIÓN':'de la recomposición','RECOMPOSICION':'de la recomposición','REGULACIÓN':'de la regulación','REGULACION':'de la regulación'};return 'Desde el inicio '+(m[e]||'de '+e.toLowerCase());}
 function bloqueTop(enPeso){var hoy=D.hoyTxt,act=pesoProm(addDias(hoy,-6),hoy),ps=pesos(),ult=ps.length?ps[ps.length-1]:null,cf=H.cfg||{},fF=cf.iniFase||'',cfgIni=cf.pesoFase?Number(cf.pesoFase):(!fF&&cf.pesoIni?Number(cf.pesoIni):null),psF=fF?ps.filter(function(x){return x.fecha>=fF;}):ps,ini=cfgIni!=null?cfgIni:(psF.length?psF[0].kg:null),cur=act!=null?act:(ult?ult.kg:null),dr=diasRevision();
   var cam=cur!=null&&ini?r1x(cur-ini):null,fIniD=fF||cf.inicio||'',fIni=fIniD?'desde '+fCorta(fIniD):'';
   var cIni=[ini!=null?r1x(ini)+' kg':'—','Peso inicial',fIniD?fCorta(fIniD):(cfgIni==null&&ini!=null?'primer pesaje':'')],
@@ -893,7 +893,7 @@ function ckVal(k,a){var e=CK.ed[k];return e?e.v:a[k];}
 function ckTxtVal(d,v,a){if(v==null||(d.tipo==='pesos'&&!v.length))return '—';if(d.tipo==='pesos')return r1x(prom(v))+' kg';if(d.tipo==='pct')return (a&&!CK.ed[d.k]&&a[d.k+'P']!=null&&a[d.k]===v?a[d.k+'P']:v*10)+'%';if(d.tipo==='num')return fmt(v);if(d.tipo==='num100')return v+'%';return v;}
 function ckSub(d,a){var e=CK.ed[d.k];if(e)return 'Corregido por ti';var m={pesos:a.nPes?(a.nPes+(a.nPes===1?' pesaje':' pesajes')+' en 14 días'):'sin pesajes',ent:a.entTxt,ali:a.aliTxt,pas:a.pasTxt,obj:a.objTxt,car:a.carTxt||'sin cardio pautado',pro:a.proTxt,sup:a.supTxt};return m[d.k]||'';}
 // Preguntas por paso
-function ckPasos(){var et=String(D.perfil.etapa||'').toUpperCase(),def=et.indexOf('DEFINI')>=0,muj=/^(F|MUJ)/i.test(String(D.perfil.sexo||'').trim());
+function ckPasos(){var et=String(D.perfil.etapa||'').toUpperCase(),def=/DEFINI|REGULA/.test(et),muj=/^(F|MUJ)/i.test(String(D.perfil.sexo||'').trim());
   var p2=[{h:'Entreno'},{k:'Comparado con hace 2 semanas',t:'Comparado con hace 2 semanas, tu rendimiento fue',tipo:'opc',ops:['Mucho mejor','Mejor','Igual','Peor','Mucho peor'],req:1},
     {k:'Fatiga durante el entrenamiento',t:'Fatiga durante el entrenamiento',tipo:'esc',izq:'Muy fresco/a',der:'Fatiga excesiva',req:1},
     {k:'¿Has tenido dolor',t:'¿Tuviste dolor, lesión o molestia?',tipo:'multi',ops:['No','Dolor','Lesión','Molestia'],sol:'No',det:'¿Dónde y cómo es?',req:1},
@@ -1225,7 +1225,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207195031';
+var BUILD='20261207195855';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
