@@ -1224,7 +1224,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207022318';
+var BUILD='20261207022514';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
@@ -1333,6 +1333,7 @@ function reconecta(aMano){if(!OFFLINE||!TOKEN)return;if(RECON||ACT)return;RECON=
   var t=setTimeout(falla,12000);
   api({accion:'datos',token:TOKEN}).then(function(d){if(fin||n!==RECN)return;fin=true;clearTimeout(t);RECON=false;if(!d||d.error||d.estado){RECF=!!aMano;pintaOff();return;}var tab=S.tab;D=d;guardaD(d);OFFLINE=false;RECF=false;if(d.ajustes)H.ajustes=d.ajustes;cargaLocal();S.tab=tab;render();vaciaCola();cargaHistorial();}).catch(function(){clearTimeout(t);falla();});}
 window.addEventListener('online',function(){vaciaCola();setTimeout(reconecta,1500);});
+window.addEventListener('offline',function(){if(!D||D.estado||DEMO||!TOKEN)return;OFFLINE=true;RECON=false;RECF=false;if(ACT)ACT=false;var ae=document.activeElement,esc2=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(esc2){var bx=document.querySelector('.offl');if(!bx){bx=document.createElement('div');bx.className='offl';bx.setAttribute('role','status');var ap=document.getElementById('app');ap.insertBefore(bx,ap.firstChild);}bx.innerHTML=txtOff();}else render();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&OFFLINE)reconecta();});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}}
 function falloRed(){if(SPLT){clearInterval(SPLT);SPLT=null;}document.getElementById('app').innerHTML='<div class="splash"><img src="'+LOGO+'" alt="Team Bautista" onerror="this.style.display=\'none\'"><span class="sl">La química de tu progreso</span><span style="color:#fff;font-weight:800;font-size:18px;margin-top:18px">No hay conexión</span><span class="ms" style="max-width:260px;text-align:center;line-height:1.5">Revisa tus datos o tu wifi e intenta de nuevo.</span><button class="btn" style="margin-top:14px;width:220px" onclick="location.reload()">Reintentar</button></div>';}
