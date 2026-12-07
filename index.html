@@ -875,10 +875,10 @@ function guardaCk(){try{if(!DEMO&&CK){var c=JSON.parse(JSON.stringify(CK));local
 function ckEnviado(){cargaCk();if(CK.enviado)return CK.fEnv||true;var ry=revYMD();if(!ry)return false;var lim=addDias(ry,-4),x=(H.checkins||[]).filter(function(c){return c[0]>=lim;});return x.length?x[x.length-1][0]:false;}
 function ckHabil(){var dr=diasRevision();return dr!=null&&dr<=2;}
 function escala10(p){return p==null?null:Math.max(1,Math.min(10,Math.round(p*10)));}
-function ckAuto(){var hoy=D.hoyTxt,desde=addDias(hoy,-13),o={};
+function ckAuto(){var hoy=D.hoyTxt,desde=ckDesde(),o={};
   var ps=pesos().filter(function(x){return x.fecha>=desde&&x.fecha<=hoy;});var six=ps;if(ps.length>6){six=[];for(var i=0;i<6;i++)six.push(ps[Math.round(i*(ps.length-1)/5)]);}
   o.pesos=six.map(function(x){return x.kg;});o.nPes=ps.length;
-  var pe=0,he=0,pdA=0,hdA=0,pk=0,hk=0;for(var d=0;d<14;d++){var f=addDias(desde,d),p=planDia(f);if(p.entreno)pe++;if(sesionesDe(f))he++;if(p.comidas){pdA++;if(comidasDe(f)>=p.comidas)hdA++;}if(p.cardio){pk++;hk+=cardioDe(f);}}
+  var pe=0,he=0,pdA=0,hdA=0,pk=0,hk=0;for(var d=0;d<14;d++){var f=addDias(desde,d),p=planDia(f);if(f>hoy)break;var hy=f===hoy,se=sesionesDe(f),cdo=cardioDe(f),cmo=comidasDe(f);if(p.entreno&&!(hy&&!se))pe++;if(se)he++;if(p.comidas&&!(hy&&cmo<p.comidas)){pdA++;if(cmo>=p.comidas)hdA++;}if(p.cardio&&!(hy&&!cdo)){pk++;hk+=cdo;}}
   he=Math.min(he,pe);o.ent=pe?escala10(he/pe):null;o.entP=pe?Math.round(he/pe*100):null;o.entTxt=he+' de '+pe+' entrenos';o.ali=pdA?escala10(hdA/pdA):null;o.aliP=pdA?Math.round(hdA/pdA*100):null;o.aliTxt=hdA+' de '+pdA+' días completos';
   var m={};(H.pasos||[]).forEach(function(x){m[x[0]]=numTxt(x[1]);});var pa=pasosAyer();if(pa)m[pa.fecha]=pa.pasos;var vp=Object.keys(m).filter(function(f){return f>=desde&&f<=hoy&&m[f]>0;}).map(function(f){return m[f];});
   o.pas=vp.length?Math.round(prom(vp)):null;o.pasTxt=vp.length?vp.length+' días registrados':'sin registros';var mp=metaPasos(),mt=mp?mp.min:0;o.obj=(o.pas!=null&&mt)?escala10(Math.min(1,o.pas/mt)):null;o.objP=o.obj!=null?Math.round(Math.min(1,o.pas/mt)*100):null;o.objTxt=mt?'meta '+fmt(mt)+' pasos':'';
@@ -951,7 +951,8 @@ function vCkPaso(){cargaCk();var n=S.ck,h,bar='';for(var i=1;i<=5;i++)bar+='<i s
   return h+'</div>';}
 function ckSalir(){S.ck=null;S.ckEd=null;S.ckFalta=null;S.ckErr=null;window.scrollTo(0,0);render();}
 
-function ckDiasCardio(){var hoy=D.hoyTxt,desde=addDias(hoy,-13),l=[];for(var d=0;d<14;d++){var f=addDias(desde,d),i=(new Date(f+'T12:00:00').getDay()+6)%7,s=D.entreno.semana[i]||{},m=minCardio(s.cardio);if(m>0){var auto=!!cardioDe(f),v=CK.cd&&CK.cd[f]!=null?CK.cd[f]:auto;l.push({f:f,min:m,auto:auto,v:v});}}return l;}
+function ckDesde(){var d=addDias(D.hoyTxt,-13),ini=(H.cfg&&H.cfg.inicio)||'';return ini&&ini>d&&ini<=D.hoyTxt?ini:d;}
+function ckDiasCardio(){var hoy=D.hoyTxt,desde=ckDesde(),l=[];for(var d=0;d<14;d++){var f=addDias(desde,d);if(f>hoy)break;var i=(new Date(f+'T12:00:00').getDay()+6)%7,s=D.entreno.semana[i]||{},m=minCardio(s.cardio);if(m>0){var auto=!!cardioDe(f);if(f===hoy&&!auto&&!(CK.cd&&CK.cd[f]!=null))continue;var v=CK.cd&&CK.cd[f]!=null?CK.cd[f]:auto;l.push({f:f,min:m,auto:auto,v:v});}}return l;}
 function ckCardioTog(f){CK.cd=CK.cd||{};var x=ckDiasCardio().filter(function(y){return y.f===f;})[0];if(!x)return;CK.cd[f]=!x.v;guardaCk();render();}
 function ckCardio(){var l=ckDiasCardio(),n=l.filter(function(x){return x.v;}).length,cor=l.some(function(x){return x.v!==x.auto;})||!!String(CK.cdCom||'').trim(),ab=S.ckEd==='car';
   var h='<div class="card" id="ckd_car" style="gap:10px'+(cor?';border:1.5px solid #B9A4F5':'')+'"><div class="row"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:14px">Cardio</span><span class="muted" style="font-size:11px'+(cor?';color:#6D3FD6;font-weight:700':'')+'">'+(!l.length?'sin cardio pautado':cor?'Corregido por ti':l.filter(function(x){return x.auto;}).length+' de '+l.length+' sesiones registradas')+'</span></span><span style="display:flex;align-items:center;gap:10px"><b style="font-size:15px;text-align:right">'+(l.length?n+' de '+l.length:'—')+'</b>'+(ab||!l.length?'':'<button onclick="S.ckEd=\'car\';render();centraCk(\'car\')" style="border:0;background:#EDE8F8;color:#6D3FD6;border-radius:8px;height:30px;padding:0 10px;font-weight:700;font-size:12px">Editar</button>')+'</span></div>';
@@ -1224,7 +1225,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207182501';
+var BUILD='20261207183907';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
