@@ -901,6 +901,7 @@ function ckSub(d,a){var e=CK.ed[d.k];if(e)return 'Corregido por ti';var m={pesos
 function ckPasos(){var et=String(D.perfil.etapa||'').toUpperCase(),def=/DEFINI|REGULA/.test(et),muj=/^(F|MUJ)/i.test(String(D.perfil.sexo||'').trim());
   var p2=[{h:'Entreno'},{k:'Comparado con hace 2 semanas',t:'Comparado con hace 2 semanas, tu rendimiento fue',tipo:'opc',ops:['Mucho mejor','Mejor','Igual','Peor','Mucho peor'],req:1},
     {k:'Fatiga durante el entrenamiento',t:'Fatiga durante el entrenamiento',tipo:'esc',izq:'Muy fresco/a',der:'Fatiga excesiva',req:1},
+    {k:'Nivel de agujetas',t:'Agujetas (dolor muscular después de entrenar)',tipo:'esc',izq:'Nada',der:'Muy intensas',req:1},
     {k:'¿Has tenido dolor',t:'¿Tuviste dolor, lesión o molestia?',tipo:'multi',ops:['No','Dolor','Lesión','Molestia'],sol:'No',det:'¿Dónde y cómo es?',req:1},
     {h:'Alimentación y vida social'},{k:'¿Cuántas comidas o piqueteos',t:'Comidas o "piqueteos" fuera del plan',ayuda:'Sin contar convivencias',tipo:'opc',ops:['0','1-2','3-5','6+'],req:1},
     {k:'¿Cuántas comidas por convivencia',t:'Comidas por convivencia',tipo:'opc',ops:['0','1-2','3-4','5+'],req:1},
@@ -1253,7 +1254,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261207210208';
+var BUILD='20261207210523';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
