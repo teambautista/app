@@ -1405,7 +1405,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261208052641';
+var BUILD='20261208053017';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
@@ -1419,12 +1419,13 @@ document.addEventListener('touchstart',function(e){if(SWBUSY||e.touches.length!=
 function vistaDe(tab){var t0=S.tab,tp=S.tipo,dia=S.dia,h='';S.tab=tab;if(tab==='alim')S.tipo=tipoHoy();try{h=tab==='entreno'?vEntreno():tab==='alim'?vAlim():tab==='prog'?vProg():tab==='check'?vCheck():vInicio();}catch(e){h='';}S.tab=t0;S.tipo=tp;S.dia=dia;return h;}
 function prevSw(tab){var pv=document.getElementById('swPrev');if(pv&&pv.getAttribute('data-tab')===tab)return pv;if(pv)pv.remove();if(!tab)return null;
   pv=document.createElement('div');pv.id='swPrev';pv.setAttribute('data-tab',tab);pv.setAttribute('aria-hidden','true');
-  pv.style.cssText='position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#F6F4FA;overflow:hidden;z-index:15;pointer-events:none;will-change:transform';
-  pv.innerHTML='<div class="app" style="min-height:0;padding-bottom:0">'+vistaDe(tab)+'</div>';
+  pv.style.cssText='position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#E9E8EE;overflow:hidden;z-index:15;pointer-events:none;will-change:transform';
+  pv.innerHTML='<div class="app" style="min-height:0;padding-bottom:0">'+(tab.indexOf('com:')===0?vistaCom(+tab.slice(4)):vistaDe(tab))+'</div>';
   var y=0;if(y){[].slice.call(pv.firstChild.children).forEach(function(c){c.style.transform='translateY('+(-y)+'px)';});}
   document.body.appendChild(pv);try{var cc=pv.querySelector('.chips .chip.on');if(cc){var pp=cc.parentNode;pp.scrollLeft=Math.max(0,cc.offsetLeft-pp.offsetLeft-(pp.clientWidth-cc.offsetWidth)/2);}}catch(e){}return pv;}
+function vistaCom(j){var a=S.comA,h='';S.comA=j;try{h=vAlim();}catch(e){h='';}S.comA=a;return h;}
 function pagSw(){if(S.tab==='alim'&&S.cms&&!S.alLista){var dd=diaEf(S.tipo)||{comidas:[]};return {i:S.comA||0,n:dd.comidas.length,ir:function(j){S.comA=j;}};}return null;}
-function mueveSw(dx,trans){var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf(S.tab),j=dx<0?i+1:i-1,tab=(j>=0&&j<ORDEN.length)?ORDEN[j]:null;if(pagSw())tab=null;
+function mueveSw(dx,trans){var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf(S.tab),j=dx<0?i+1:i-1,tab=(j>=0&&j<ORDEN.length)?ORDEN[j]:null;var pg=pagSw();if(pg){j=dx<0?pg.i+1:pg.i-1;tab=(j>=0&&j<pg.n)?'com:'+j:null;}
   SW_ELS.forEach(function(el){el.style.transition=trans||'none';el.style.transform='translate3d('+dx+'px,0,0)';});
   var pv=prevSw(dx===0?null:tab);if(pv){pv.style.transition=trans||'none';pv.style.transform='translate3d('+(dx<0?W+dx:-W+dx)+'px,0,0)';}}
 var SWBUSY=false,SW_ELS=[],SW_RAF=0,SW_V=0,SW_LX=0,SW_LT=0;
@@ -1441,7 +1442,7 @@ function finSw(){var sw=SW;SW=null;if(SW_RAF){cancelAnimationFrame(SW_RAF);SW_RA
   if(!ok){var d0=Math.round(Math.min(260,Math.max(160,Math.abs(sw.dx)*.9)));mueveSw(sw.dx,'none');requestAnimationFrame(function(){SW_ELS.forEach(function(el){el.style.transition='transform '+d0+'ms '+ease;el.style.transform='translate3d(0,0,0)';});var pv=document.getElementById('swPrev');if(pv){pv.style.transition='transform '+d0+'ms '+ease;pv.style.transform='translate3d('+(sw.dx<0?W:-W)+'px,0,0)';}});SWBUSY=true;setTimeout(function(){limpiaSw();SWBUSY=false;},d0+20);return;}
   var dir=sw.dx<0?-1:1,rest=W-Math.abs(sw.dx),dur=Math.round(Math.min(300,Math.max(140,rest/Math.max(.9,Math.abs(v)*1.1)))),tr='transform '+dur+'ms '+ease;
   mueveSw(sw.dx,'none');requestAnimationFrame(function(){SW_ELS.forEach(function(el){el.style.transition=tr;el.style.transform='translate3d('+(dir*W)+'px,0,0)';});var pv=document.getElementById('swPrev');if(pv){pv.style.transition=tr;pv.style.transform='translate3d(0,0,0)';}});
-  SWBUSY=true;if(pg){setTimeout(function(){limpiaSw();try{pg.ir(j);window.scrollTo(0,0);render();capasSw().forEach(function(el){el.classList.add(dir<0?'a-entra-der':'a-entra-izq');});}catch(e){}setTimeout(function(){SWBUSY=false;},40);},dur+10);return;}setTimeout(function(){try{GOSW='nada';SW_ELS=[];go(ORDEN[j]);}catch(e){}finally{var p=document.getElementById('swPrev');if(p)p.remove();limpiaSw();setTimeout(function(){SWBUSY=false;},40);}},dur+10);}
+  SWBUSY=true;if(pg){setTimeout(function(){try{pg.ir(j);window.scrollTo(0,0);SW_ELS=[];render();}catch(e){}limpiaSw();setTimeout(function(){SWBUSY=false;},40);},dur+10);return;}setTimeout(function(){try{GOSW='nada';SW_ELS=[];go(ORDEN[j]);}catch(e){}finally{var p=document.getElementById('swPrev');if(p)p.remove();limpiaSw();setTimeout(function(){SWBUSY=false;},40);}},dur+10);}
 document.addEventListener('touchend',finSw,{passive:true});
 document.addEventListener('touchcancel',finSw,{passive:true});
 // ===== Botón / gesto de atrás del celular =====
