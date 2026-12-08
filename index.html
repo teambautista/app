@@ -647,7 +647,8 @@ function grafBarras(pts,o){var W=320,Hh=150,pl=34,pr=8,pt=10,pb=22,mx=Math.max.a
   return g+'</svg>';}
 function e1rm(kg,r){return kg*(1+r/30);}
 function vProg(){ejemploH();var tabs=[['res','Resumen'],['peso','Peso'],['fza','Fuerza'],['pasos','Pasos'],['cardio','Cardio']];if(!S.progTab)S.progTab='res';
-  var chips='<div class="chips" style="flex:1;min-width:0;padding:0">'+tabs.map(function(t){return '<button class="chip'+(S.progTab===t[0]?' on':'')+'" onclick="S.progTab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join('')+'</div>';
+  var chips='<div id="segProg" class="seg hscroll" style="overflow-x:auto;scrollbar-width:none;justify-content:flex-start">'+tabs.map(function(t){return '<button class="'+(S.progTab===t[0]?'on':'')+'" style="flex:0 0 auto;padding:0 14px" onclick="S.progTab=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join('')+'</div>';
+  setTimeout(function(){var e=document.getElementById('segProg'),q=e&&e.querySelector('.on');if(e&&q)e.scrollLeft=Math.max(0,q.offsetLeft-e.offsetLeft-(e.clientWidth-q.offsetWidth)/2);},0);
   var h=hdrG(gFecha(),'Tu progreso','Tu avance desde que empezaste',gHoy(),chips)+'<div class="body prog">'+(EJ?'<div class="franja" style="flex-direction:row;align-items:center;gap:10px;padding:10px 14px"><span style="flex:1;font-size:12px;font-weight:600">Estás viendo datos de ejemplo</span><button class="btn2" style="height:34px;font-size:12px" onclick="try{sessionStorage.removeItem(\'tb_ej\')}catch(e){}location.replace(location.pathname)">Quitar</button></div>':'');
   h+=S.progTab==='cardio'?progCardio():S.progTab==='peso'?progPeso():S.progTab==='fza'?progFuerza():S.progTab==='pasos'?progPasos():progResumen();
   h+='<div class="card" style="gap:6px;margin-top:6px"><span class="muted" style="font-size:12px">Sesión iniciada como</span><b style="font-size:14px">'+esc(D.correo||'')+'</b><button class="btn2" style="margin-top:6px;height:44px" onclick="salir()">Cerrar sesión</button></div>';
@@ -1432,7 +1433,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261208182105';
+var BUILD='20261208182210';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
