@@ -801,7 +801,12 @@ function diaEf(t){var dd=D.alim.dias[t];if(!dd)return dd;var cb=S.cambios||{},ha
 // Café: agrupa el café con sus cremadores, endulzantes y (si no hay avena o cereal) la leche
 function esCafeA(a){return /^caf[eé](\s|$)/i.test(String(a.n||a.orig&&a.orig.n||'').trim());}
 function ingCafe(a,todos){var n=String(a.cambio&&a.items&&a.items[0]?a.items[0].n:a.n||'').trim();if(/^cremador|^half\s*&\s*half|^(az[uú]car|miel de abeja|endulzante|stevia|splenda|sucralosa|canela)/i.test(n))return true;
-  if(/^leche/i.test(n)&&!/chocolate|en polvo/i.test(n)&&/ml/i.test(String(a.q||a.items&&a.items[0]&&a.items[0].q||''))){return !todos.some(function(x){return /avena|cereal|granola|hot ?cakes|waffle|licuado|smoothie/i.test(String(x.n||''));});}return false;}
+  var qq=String(a.q||a.items&&a.items[0]&&a.items[0].q||''),us=String(a.uso||'');
+  if(/^leche/i.test(n)&&!/chocolate|en polvo/i.test(n)&&/ml/i.test(qq)){
+    if(/caf[eé]/i.test(us))return true;if(us&&!/caf[eé]/i.test(us))return false;
+    var ml=parseFloat(qq.replace(',','.'))||0,ix=todos.indexOf(a),vec=[todos[ix-1],todos[ix+1]].some(function(x){return x&&(esCafeA(x)||/^cremador|^half|^(az[uú]car|miel|endulzante|stevia|splenda|sucralosa|canela)/i.test(String(x.n||'')));});
+    if(vec)return true;if(ml&&ml<=150)return true;
+    return !todos.some(function(x){return /avena|cereal|granola|hot ?cakes|waffle|licuado|smoothie/i.test(String(x.n||''));});}return false;}
 function listaAlim(c,ci){var al=c.alimentos||[],caf=al.filter(esCafeA);if(!caf.length)return al.map(function(a){return lineaAlim(a);}).join('');
   var grp=al.filter(function(a){return esCafeA(a)||ingCafe(a,al);}),k=S.tipo+'|'+ci,ab=!!(S.cafAb||{})[k],h='',puesto=false;
   al.forEach(function(a){if(grp.indexOf(a)<0){h+=lineaAlim(a);return;}if(puesto)return;puesto=true;
@@ -1318,7 +1323,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261208000626';
+var BUILD='20261208000801';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
