@@ -482,7 +482,7 @@ function vAlimPortada(){
   else if(nH){var pc=o.kcal?Math.min(100,Math.round(eaten/o.kcal*100)):Math.round(nH/N*100),sc=dd.comidas[sig];
     h+='<div class="card" style="gap:12px;border:2px solid #B9A4F5"><span class="k" style="color:#6D3FD6">Vas en camino</span><span class="big" style="font-size:28px;line-height:1.05">'+nH+' de '+cw(N)+'</span><div class="row" style="font-size:13px"><span class="muted">Llevas <b style="color:#0F0D17">'+fmt(eaten)+' de '+fmt(o.kcal)+' kcal</b></span><b style="color:#6D3FD6">'+pc+'%</b></div>'+barraF(pc)+(sc?'<span class="muted" style="font-size:12px">Sigue: '+esc(sc.nombre)+' · '+fmt(sc.kcal)+' kcal</span>':'')+'<button class="btn" onclick="abreCms()">'+svg(ico,'#fff',18)+'Continuar</button></div>';}
   else h+='<div class="card" style="gap:12px;box-shadow:0 6px 24px rgba(15,13,23,.08)"><span class="k" style="color:#6D3FD6">'+(hoyT?'Hoy comes':'Día '+esc(tl))+'</span><span class="big" style="font-size:28px;line-height:1.05">'+cw(N)+'</span><span class="muted" style="font-size:13px">Día '+esc(tl)+' · '+fmt(o.kcal)+' kcal</span>'+mac(Math.round(o.p)+' g',Math.round(o.g)+' g',Math.round(o.c)+' g')+'<button class="btn" style="height:54px;font-size:16px" onclick="abreCms()">'+svg(ico,'#fff',18)+'Ver mis comidas</button></div>';
-  h+=mosaicos()+cardSupl()+'</div>';return h;}
+  h+=cardSupl()+mosaicos()+'</div>';return h;}
 function vAlim(){if(!S.tipo)S.tipo=tipoHoy();return S.cms?vAlimSes():vAlimPortada();}
 function vAlimSes(){
   var tipos=Object.keys(D.alim.dias);if(!S.tipo)S.tipo=tipoHoy();
@@ -1308,7 +1308,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261208000015';
+var BUILD='20261208000244';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
