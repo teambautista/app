@@ -916,7 +916,7 @@ function vEquiv(){var e=S.eq,c=D.alim.dias[e.t].comidas[e.i],paso2=e.f!=null,a=p
     h+='<div class="card" data-k="'+esc(x.k)+'" onclick="tocaEq(this.getAttribute(\'data-k\'))" style="cursor:pointer;gap:10px;'+(on?'border:2px solid #6D3FD6;':'')+'"><div class="row" style="align-items:flex-start"><span style="font-weight:600;font-size:15px;flex:1">'+(on&&e.div?(pos+1)+'. ':'')+esc(x.n)+(tieneAl(x.k)?' <span class="tag" style="background:#EDE8F8;color:#6D3FD6;white-space:nowrap">En tu despensa</span>':'')+'</span><b class="big" style="color:#6D3FD6;font-size:16px;white-space:nowrap">'+esc(y.q)+'</b></div>'+(e.div?'':'<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:600">'+dm('kcal',x.dk,true)+dm('P',x.p-a.p)+dm('G',x.g-a.g)+dm('C',x.c-a.c)+'</div>')+(on&&!e.div?'<button class="btn" onclick="event.stopPropagation();usarEq()">Usar este cambio solo hoy</button>':'')+'</div>';});
   h+='<div class="beta">'+(e.div?'La cantidad de cada opción es la que le toca según el reparto.':'Los números en gris son casi iguales a tu plan. Naranja es más y verde azulado es menos.')+'</div></div>';return h;}
 // ===== Libres y condimentos =====
-var COLLIB={Verde:['#2E9E6B','#E6F5EE','#1E6B49','Libres'],Amarillo:['#E0A526','#FBF1DC','#8A5E0B','Con medida'],Rojo:['#D64545','#FBE0E0','#A32D2D','Cuentan como comida']};
+var COLLIB={Verde:['#2E9E6B','#E6F5EE','#1E6B49','Libres'],Amarillo:['#E0A526','#FBF1DC','#8A5E0B','Con medida'],Rojo:['#D64545','#FBE0E0','#A32D2D','Consultar con tu coach']};
 function abreLib(){S.yAlim=window.pageYOffset||0;S.lib={q:'',f:''};window.scrollTo(0,0);render();}
 function cierraLib(){S.lib=null;render();volverAlim();}
 function normB(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
@@ -1323,7 +1323,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261208000801';
+var BUILD='20261208001248';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
