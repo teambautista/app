@@ -380,28 +380,31 @@ function zonasMus(L){var z={};(L||[]).forEach(function(m){var t=nrm(m);
   if(/pecho|pector/.test(t))z.pec=1;if(/espalda|dorsal/.test(t))z.esp=1;if(/trapec/.test(t))z.tra=1;if(/hombro|deltoid/.test(t))z.hom=1;
   if(/bicep/.test(t))z.bic=1;if(/tricep/.test(t))z.tri=1;if(/abdom|core|oblicu/.test(t))z.abs=1;if(/lumbar/.test(t))z.lum=1;if(/antebraz/.test(t))z.ant=1;
   if(/cuerpo completo|full/.test(t)){['cuad','fem','glu','pec','esp','hom','abs'].forEach(function(k){z[k]=1;});}});return z;}
-function cuerpoSVG(z,w,back,on,off){var c=function(k){return z[k]?on:off;};
-  var s='<svg width="'+w+'" height="'+Math.round(w*2.15)+'" viewBox="0 0 120 258" aria-hidden="true">';
-  s+='<circle cx="60" cy="20" r="14" fill="'+off+'"/><path d="M53 33h14v8H53z" fill="'+off+'"/>';
-  s+='<path d="M46 40 Q60 36 74 40 L70 47 Q60 44 50 47Z" fill="'+c('tra')+'"/>';
-  s+='<ellipse cx="34" cy="52" rx="11" ry="10" fill="'+c('hom')+'"/><ellipse cx="86" cy="52" rx="11" ry="10" fill="'+c('hom')+'"/>';
-  if(!back){s+='<path d="M46 47 Q59 45 59 50 L59 72 Q50 76 42 70 Q38 58 46 47Z" fill="'+c('pec')+'"/><path d="M74 47 Q61 45 61 50 L61 72 Q70 76 78 70 Q82 58 74 47Z" fill="'+c('pec')+'"/>';
-    s+='<path d="M47 76 Q60 80 73 76 L72 116 Q60 122 48 116Z" fill="'+c('abs')+'"/>';
-    s+='<ellipse cx="27" cy="74" rx="7.5" ry="14" fill="'+c('bic')+'"/><ellipse cx="93" cy="74" rx="7.5" ry="14" fill="'+c('bic')+'"/>';}
-  else{s+='<path d="M46 47 Q60 44 74 47 L80 66 Q72 92 61 98 L59 98 Q48 92 40 66Z" fill="'+c('esp')+'"/>';
-    s+='<path d="M50 100 Q60 104 70 100 L71 116 Q60 120 49 116Z" fill="'+c('lum')+'"/>';
-    s+='<ellipse cx="27" cy="74" rx="7.5" ry="14" fill="'+c('tri')+'"/><ellipse cx="93" cy="74" rx="7.5" ry="14" fill="'+c('tri')+'"/>';}
-  s+='<ellipse cx="23" cy="105" rx="6" ry="15" fill="'+c('ant')+'"/><ellipse cx="97" cy="105" rx="6" ry="15" fill="'+c('ant')+'"/>';
-  if(back)s+='<ellipse cx="51" cy="128" rx="11" ry="10" fill="'+c('glu')+'"/><ellipse cx="69" cy="128" rx="11" ry="10" fill="'+c('glu')+'"/>';
-  else s+='<path d="M47 118 Q60 124 73 118 L72 130 Q60 134 48 130Z" fill="'+off+'"/>';
-  var pi=back?c('fem'):c('cuad');s+='<path d="M41 136 Q50 132 58 137 L56 190 Q49 194 44 190 Q39 162 41 136Z" fill="'+pi+'"/><path d="M79 136 Q70 132 62 137 L64 190 Q71 194 76 190 Q81 162 79 136Z" fill="'+pi+'"/>';
-  s+='<path d="M44 196 Q50 193 56 196 L55 240 Q50 244 46 240 Q42 218 44 196Z" fill="'+c('pan')+'"/><path d="M76 196 Q70 193 64 196 L65 240 Q70 244 74 240 Q78 218 76 196Z" fill="'+c('pan')+'"/>';
+function capS(x1,y1,x2,y2,r1,r2,f){var dx=x2-x1,dy=y2-y1,L=Math.sqrt(dx*dx+dy*dy),nx=-dy/L,ny=dx/L,q=function(v){return Math.round(v*10)/10;};
+  return '<g fill="'+f+'"><path d="M'+q(x1+nx*r1)+' '+q(y1+ny*r1)+'L'+q(x2+nx*r2)+' '+q(y2+ny*r2)+'L'+q(x2-nx*r2)+' '+q(y2-ny*r2)+'L'+q(x1-nx*r1)+' '+q(y1-ny*r1)+'Z"/><circle cx="'+q(x1)+'" cy="'+q(y1)+'" r="'+r1+'"/><circle cx="'+q(x2)+'" cy="'+q(y2)+'" r="'+r2+'"/></g>';}
+function cuerpoSVG(z,w,back,on,base,dim){base=base||'#2E2747';dim=dim||'#3A3258';var c=function(k){return z[k]?on:dim;},B=base;
+  var s='<svg width="'+w+'" height="'+Math.round(w*2.3)+'" viewBox="0 0 120 276" aria-hidden="true">';
+  s+='<ellipse cx="60" cy="20" rx="12" ry="14" fill="'+B+'"/><rect x="54" y="32" width="12" height="10" rx="4" fill="'+B+'"/>';
+  s+='<path d="M36 46Q60 38 84 46Q90 50 88 62L82 104Q80 118 76 126L44 126Q40 118 38 104L32 62Q30 50 36 46Z" fill="'+B+'"/><path d="M42 122Q60 128 78 122L80 140Q60 148 40 140Z" fill="'+B+'"/>';
+  [1,-1].forEach(function(sg){var X=function(x){return 60+sg*(x-60);};
+    s+=capS(X(33),54,X(25),92,8,6.5,B)+capS(X(25),94,X(20),132,6.5,4.5,B)+'<ellipse cx="'+X(19)+'" cy="139" rx="4.5" ry="7" fill="'+B+'"/>';
+    s+=capS(X(50),140,X(52),198,11,7,B)+capS(X(52),202,X(53),252,7,4.5,B)+'<ellipse cx="'+X(54)+'" cy="260" rx="7" ry="4" fill="'+B+'"/>';});
+  s+='<path d="M46 44Q60 39 74 44L70 50Q60 47 50 50Z" fill="'+c('tra')+'"/>';
+  [1,-1].forEach(function(sg){var X=function(x){return 60+sg*(x-60);};
+    s+='<ellipse cx="'+X(35)+'" cy="55" rx="8" ry="9" fill="'+c('hom')+'"/>'+capS(X(29),66,X(26),88,5.5,4.5,c(back?'tri':'bic'))+capS(X(24),100,X(21),124,4.5,3.2,c('ant'));
+    if(!back)s+='<path d="M'+X(59)+' 50Q'+X(48)+' 48 '+X(43)+' 56L'+X(42)+' 68Q'+X(50)+' 76 '+X(59)+' 72Z" fill="'+c('pec')+'"/>'+capS(X(50),146,X(52),192,8.5,5.5,c('cuad'))+capS(X(52),210,X(53),244,4.5,3,c('pan'));
+    else s+='<ellipse cx="'+X(50.5)+'" cy="133" rx="9" ry="9" fill="'+c('glu')+'"/>'+capS(X(50),150,X(52),194,8,5,c('fem'))+capS(X(52),208,X(53),240,6,3.5,c('pan'));});
+  if(!back){[78,90,102].forEach(function(y){[51,60.5].forEach(function(x){s+='<rect x="'+x+'" y="'+y+'" width="8.5" height="9" rx="3" fill="'+c('abs')+'"/>';});});}
+  else s+='<path d="M45 52Q60 46 75 52L80 70Q72 92 60 98Q48 92 40 70Z" fill="'+c('esp')+'"/><path d="M51 102Q60 106 69 102L70 118Q60 122 50 118Z" fill="'+c('lum')+'"/>';
   return s+'</svg>';}
 function ladoCuerpo(z){var fr=['cuad','pec','abs','bic','hom'].filter(function(k){return z[k];}).length,bk=['fem','glu','esp','tra','tri','lum'].filter(function(k){return z[k];}).length;return bk>fr;}
-function posterEnt(b,kick,sub,pct,btn,fn){var bl=D.entreno.bloques[b],mus=musculosB(b),z=zonasMus(mus.concat(bl.ejercicios.map(function(e){return e.musculo||'';}))),c=cuentaB(b),back=ladoCuerpo(z);
-  return '<div style="position:relative;border-radius:24px;overflow:hidden;background:#0F0D17;color:#fff;box-shadow:0 12px 30px rgba(15,13,23,.25)"><div style="position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,rgba(109,63,214,.75),transparent 60%),radial-gradient(circle at 15% 85%,rgba(185,164,245,.3),transparent 55%)"></div>'
-  +'<div style="position:relative;display:flex;gap:6px;padding:18px 12px 0 18px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#B9A4F5">'+kick+'</span><span class="big" style="font-size:40px;line-height:.95;color:#fff;text-transform:uppercase;word-break:break-word">'+esc(cap(bl.titulo))+'</span><span style="font-size:13px;color:#CFC8E3;line-height:1.4">'+(sub||esc(mus.join(', ')))+'</span><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:auto;padding-top:14px;font-size:12px;color:#CFC8E3"><span><b style="color:#fff;font-size:17px">'+bl.ejercicios.length+'</b> ejercicios</span><span><b style="color:#fff;font-size:17px">'+c.t+'</b> series</span><span><b style="color:#fff;font-size:17px">'+minEstim(b)+'</b> min</span></div></div><div style="flex-shrink:0;opacity:.95">'+cuerpoSVG(z,100,back,'#B9A4F5','rgba(255,255,255,.13)')+'</div></div>'
-  +'<div style="position:relative;padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px">'+(pct!=null?'<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.15)"><div style="width:'+pct+'%;height:8px;border-radius:4px;background:#B9A4F5"></div></div>':'')
+function posterEnt(b,kick,sub,pct,btn,fn){var bl=D.entreno.bloques[b],mus=musculosB(b),z=zonasMus(mus.concat(bl.ejercicios.map(function(e){return e.musculo||'';}))),c=cuentaB(b);
+  var st=function(v,t){return '<span style="font-size:12px;color:#CFC8E3"><b style="color:#fff;font-size:17px">'+v+'</b> '+t+'</span>';};
+  return '<div style="position:relative;border-radius:24px;overflow:hidden;background:#0F0D17;color:#fff;box-shadow:0 12px 30px rgba(15,13,23,.25)"><div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 45%,rgba(109,63,214,.7),transparent 62%),radial-gradient(circle at 10% 90%,rgba(185,164,245,.25),transparent 55%)"></div>'
+  +'<div style="position:relative;padding:18px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#B9A4F5">'+kick+'</span><span class="big" style="font-size:38px;line-height:.95;color:#fff;text-transform:uppercase;word-break:break-word">'+esc(cap(bl.titulo))+'</span>'+(sub?'<span style="font-size:12px;color:#CFC8E3;line-height:1.4;margin-top:2px">'+sub+'</span>':'')+'</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;text-align:right">'+st(bl.ejercicios.length,'ejercicios')+st(c.t,'series')+st(minEstim(b),'min')+'</div></div>'
+  +'<div style="display:flex;justify-content:center;gap:18px;padding:2px 0">'+cuerpoSVG(z,84,false,'#B9A4F5')+cuerpoSVG(z,84,true,'#B9A4F5')+'</div>'
+  +(mus.length?'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">'+mus.map(function(m){return '<span style="background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700">'+esc(m)+'</span>';}).join('')+'</div>':'')
+  +(pct!=null?'<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.15)"><div style="width:'+pct+'%;height:8px;border-radius:4px;background:#B9A4F5"></div></div>':'')
   +(btn?'<button onclick="'+fn+'" style="height:52px;border-radius:14px;border:0;background:#6D3FD6;color:#fff;font:800 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(109,63,214,.5)">'+btn+svg('M5 12h14M13 6l6 6-6 6','#fff',18)+'</button>':'')+'</div></div>';}
 function carruselEj(b,di,tit){var bl=D.entreno.bloques[b];
   return '<div style="display:flex;flex-direction:column;gap:8px"><span class="k" style="color:#5B5668">'+tit+'</span><div class="hscroll" style="display:flex;gap:10px;overflow-x:auto;touch-action:pan-x pan-y;margin-right:-16px;padding:2px 16px 6px 0;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch">'
@@ -1364,7 +1367,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261208010639';
+var BUILD='20261208011142';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
