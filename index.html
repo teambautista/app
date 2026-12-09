@@ -149,7 +149,7 @@ h1,.big{font-family:Archivo,sans-serif;font-stretch:75%;font-weight:800;letter-s
 .gC .gI{margin:10px 0 0;background:#fff;border:0;border-radius:16px;padding:6px}
 .nav{height:58px;border-radius:16px;border:2px solid #121014;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:0;overflow:hidden}
 .nav button{height:100%;border-radius:0}
-.nav button.on{background:#121014}
+.nav button.on{background:transparent}.nav{isolation:isolate;position:fixed}#navInd{position:absolute;top:0;bottom:0;background:#121014;z-index:2;pointer-events:none;overflow:hidden}#navStrip{position:absolute;top:0;bottom:0;display:flex}#navStrip>span{flex:1;display:flex;align-items:center;justify-content:center}
 .nav .ndot{border-color:#fff}
 .navF{background:linear-gradient(180deg,rgba(233,232,238,0),rgba(233,232,238,.92) 70%)}
 .btn{height:52px;border-radius:14px;font-family:Archivo,sans-serif;font-stretch:75%;font-weight:800;font-size:19px;letter-spacing:-.01em}
@@ -195,7 +195,7 @@ function vPopPerf(){var p=D.perfil||{},k=S.popPerf,cerr=D.estado?'<button class=
 function gHoy(){return fechaLarga();}
 function gCerrar(fn,atras){return '<button class="gX" aria-label="'+(atras?'Regresar':'Cerrar')+'" onclick="'+fn+'">'+svg(atras?'M15 6l-6 6 6 6':'M6 6l12 12M18 6 6 18','#fff',20)+'</button>';}
 function header(extraRight,title,sub){return hdrG(gFecha(),title,'',gHoy(),'');}
-function nav(){var t=[['inicio','Inicio'],['entreno','Entreno'],['alim','Alimentación'],['prog','Progreso'],['check','Check-in']];var dot=false;try{dot=!!(D&&!D.estado&&ckHabil()&&!ckEnviado());}catch(e){}return '<div class="navF"></div><nav class="nav">'+t.map(function(x){var on=S.tab===x[0];return '<button class="'+(on?'on':'')+'" aria-label="'+x[1]+'"'+(on?' aria-current="page"':'')+' onclick="go(\''+x[0]+'\')">'+svg(ICON[x[0]],on?'#fff':'#121014',24)+(x[0]==='check'&&dot&&!on?'<i class="ndot"></i>':'')+'</button>';}).join('')+'</nav>';}
+function nav(){var t=[['inicio','Inicio'],['entreno','Entreno'],['alim','Alimentación'],['prog','Progreso'],['check','Check-in']];var dot=false;try{dot=!!(D&&!D.estado&&ckHabil()&&!ckEnviado());}catch(e){}return '<div class="navF"></div><nav class="nav">'+(function(){var ix=-1;t.forEach(function(x,k){if(S.tab===x[0])ix=k;});return ix<0?'':'<i id="navInd" style="left:'+(ix*100/t.length)+'%;width:'+(100/t.length)+'%"><span id="navStrip" style="left:-'+(ix*100)+'%;width:'+(t.length*100)+'%">'+t.map(function(x){return '<span>'+svg(ICON[x[0]],'#fff',24)+'</span>';}).join('')+'</span></i>';})()+t.map(function(x){var on=S.tab===x[0];return '<button class="'+(on?'on':'')+'" aria-label="'+x[1]+'"'+(on?' aria-current="page"':'')+' onclick="go(\''+x[0]+'\')">'+svg(ICON[x[0]],'#121014',24)+(x[0]==='check'&&dot&&!on?'<i class="ndot"></i>':'')+'</button>';}).join('')+'</nav>';}
 var POS={};
 function go(t){var det=S.sus||S.tec||S.com||S.eq||S.opc||S.lib||S.verFin!=null||S.verAlim;if(!det)POS[S.tab]=window.pageYOffset||0;var y=0;if(t==='alim'&&D&&D.alim)S.tipo=tipoHoy();S.tab=t;S.ck=null;S.ckEd=null;S.ckFalta=null;S.ckErr=null;S.sus=null;S.tec=null;S.com=null;S.eq=null;S.opc=null;S.lib=null;S.verFin=null;S.verAlim=null;S.desp=null;S.falta=null;S.ajus=null;S.ses=null;S.cms=null;S.popT=null;S.guia=null;S.popN=null;window.scrollTo(0,0);render();if(y)irY(y);}
 function pillEtapa(){var p=D.perfil;return '<span class="pill">'+esc((p.etapa||'').charAt(0)+(p.etapa||'').slice(1).toLowerCase())+(p.meso?' · Mesociclo '+esc(p.meso):'')+'</span>';}
@@ -1485,7 +1485,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261209052128';
+var BUILD='20261209052502';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
@@ -1508,6 +1508,7 @@ function pagSw(){if(S.tab==='alim'&&S.cms&&!S.alLista){var dd=diaEf(S.tipo)||{co
   if(S.tab==='entreno'&&S.ses!=null&&!S.vLista&&!S.sus&&!S.tec){var dz=diasEntreno().filter(function(d){return d.i===S.ses;})[0];if(dz){var bl=D.entreno.bloques[dz.b];return {i:S.abierto>=0?S.abierto:0,n:bl.ejercicios.length,ir:function(j){S.abierto=j;S.edS=null;},ver:vistaEj};}}return null;}
 function mueveSw(dx,trans){var W=Math.min(window.innerWidth,480),i=ORDEN.indexOf(S.tab),j=dx<0?i+1:i-1,tab=(j>=0&&j<ORDEN.length)?ORDEN[j]:null;var pg=pagSw();if(pg){j=dx<0?pg.i+1:pg.i-1;tab=(j>=0&&j<pg.n)?'pg:'+j:null;}
   SW_ELS.forEach(function(el){el.style.transition=trans||'none';el.style.transform='translate3d('+dx+'px,0,0)';});
+  var ni=document.getElementById('navInd');if(ni&&!pg){ni.style.transition=trans||'none';var qq=tab||dx===0?(-dx/W*100):0;ni.style.transform='translate3d('+qq+'%,0,0)';var ns=document.getElementById('navStrip');if(ns){ns.style.transition=trans||'none';ns.style.transform='translate3d('+(-qq/ORDEN.length)+'%,0,0)';}}
   var pv=prevSw(dx===0?null:tab);if(pv){pv.style.transition=trans||'none';pv.style.transform='translate3d('+(dx<0?W+dx:-W+dx)+'px,0,0)';}}
 var SWBUSY=false,SW_ELS=[],SW_RAF=0,SW_V=0,SW_LX=0,SW_LT=0;
 document.addEventListener('touchmove',function(e){if(!SW)return;var t=e.touches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y;
