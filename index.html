@@ -188,6 +188,7 @@ var WA_COACH='526623550140';
 function vPopPerf(){var p=D.perfil||{},k=S.popPerf,cerr=D.estado?'<button class="btn2" style="height:48px" onclick="S.popPerf=0;renderF()">Entendido</button>':'<button class="btn2" style="height:48px" onclick="S.popPerf=1;render()">‹ Regresar</button>';
   if(k==='peso')return hoja('<span class="big" style="font-size:21px">Cómo pesarte</span><span style="font-size:14px;line-height:1.55;color:#5A5A5A">Pésate <b style="color:#0F0F0F">en ayunas</b>, después de ir al baño y antes de comer o tomar agua.<br><br>Usa siempre <b style="color:#0F0F0F">la misma báscula</b>, en piso firme, con poca ropa.<br><br>Anótalo en la app todos los días que puedas. Tu peso sube y baja de un día a otro por agua y comida; lo que cuenta es <b style="color:#0F0F0F">el promedio de la semana</b>.</span>'+cerr);
   if(k==='avisos')return vPopAvisos();
+  if(k==='sug')return vPopSug();
   if(k==='fotos')return hoja('<span class="big" style="font-size:21px">Cómo tomar tus fotos</span><span style="font-size:14px;line-height:1.55;color:#5A5A5A">Grábate <b style="color:#0F0F0F">en video</b> girando despacio: de frente, de lado y de espalda. Luego toma <b style="color:#0F0F0F">capturas de pantalla</b> del video.<br><br>Hazlo en ayunas, con la misma luz, el mismo lugar y la misma ropa cada vez, para que tu coach pueda comparar.</span>'+cerr);
   var aj=ajNuevos(),fila=function(ic,t,sub,fn,extra){return '<button onclick="'+fn+'" style="border:0;background:none;border-top:1px solid #EEEEEE;padding:12px 0;display:flex;align-items:center;gap:12px;text-align:left;width:100%;color:#0F0F0F"><span style="width:38px;height:38px;border-radius:12px;background:#EDE8F8;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+svg(ic,'#6D3FD6',19)+'</span><span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-weight:600;font-size:15px">'+t+'</span>'+(sub?'<span class="muted" style="font-size:12px">'+sub+'</span>':'')+'</span>'+(extra||'<span style="color:#5A5A5A">›</span>')+'</button>';};
   var et=[p.etapa?cap(String(p.etapa).toLowerCase()):'',p.meso?'Mesociclo '+esc(p.meso):'',p.micro?'Semana '+esc(p.micro)+' de 4':''].filter(Boolean).join('<br>');
@@ -198,6 +199,7 @@ function vPopPerf(){var p=D.perfil||{},k=S.popPerf,cerr=D.estado?'<button class=
   else if((H.ajustes||[]).length){var ua=H.ajustes[H.ajustes.length-1],nc=String(ua.detalle||'').split(/\n+/).filter(function(x){return x.trim();}).length;h+=fila('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z','Cambios de tu última revisión',(ua.fecha?esc(fLarga(ua.fecha)):'')+(nc?' · '+nc+(nc===1?' cambio':' cambios'):''),'S.popPerf=0;verAjuste('+(H.ajustes.length-1)+')');}
   if(osEstado()!=='no')h+=fila('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4','Avisos',osSub(),(osEstado()==='pedir'||osEstado()==='apagado')?'osPedir()':"S.popPerf='avisos';render()");
   h+=fila('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 8.5l5 3.5-5 3.5z','Ver tutorial','Lo que puedes hacer en tu app','S.popPerf=0;S.tut=0;render()');
+  h+=fila('M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z','Comentarios y sugerencias de la app','Ideas o algo que no funcione',"S.popPerf='sug';S.sug={tipo:'',texto:'',env:0,err:'',ok:0};render()");
   h+=fila('M4 5h16v11H9l-5 4z','Escríbele a tu coach','Por WhatsApp',"window.open('https://wa.me/'+WA_COACH,'_blank')");
   h+='</div><button class="btn2" style="height:48px;color:#9B2C2C" onclick="S.popPerf=0;salir()">Cerrar sesión</button>';h+='<span style="font-size:11px;color:#888888;text-align:center;line-height:1.5">Ilustraciones: <a href="https://repdb.co" target="_blank" rel="noopener" style="color:#888888">Exercise data by RepDB (repdb.co)</a></span>';
   return hoja(h);}
@@ -1565,7 +1567,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){document.body.style.background='';document.body.style.overflow='';document.documentElement.style.overflow='';var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261210182045';
+var BUILD='20261210200801';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
@@ -1716,4 +1718,23 @@ function vPopAvisos(){var e=osEstado(),t;if(e==='bloqueado')t='Bloqueaste los av
   else t='Tu navegador no permite avisos. Abre tu app desde Chrome (Android) o instálala en tu pantalla de inicio (iPhone).';
   return hoja('<span class="big" style="font-size:21px">Avisos</span><span style="font-size:14px;line-height:1.55;color:#5A5A5A">'+t+'</span><button class="btn2" style="height:48px" onclick="S.popPerf=1;render()">‹ Regresar</button>');}
 function irDeAviso(){try{var u=new URLSearchParams(location.search),t=u.get('ir');if(!t)return;u.delete('ir');history.replaceState(null,'',location.pathname+(u.toString()?'?'+u.toString():''));if(['inicio','entreno','alim','prog','check'].indexOf(t)>=0)go(t);}catch(e){}}
+
+// ===== Comentarios y sugerencias de la app =====
+var SUG_TIPOS=['Idea o mejora','Algo no funciona','Otro'];
+function sugCel(){var u=navigator.userAgent||'',m=u.match(/Android [\d.]+[^;)]*;\s*([^;)]+)/),os=/iPhone|iPad/.test(u)?'iPhone iOS '+((u.match(/OS (\d+[_\d]*)/)||[])[1]||'').replace(/_/g,'.'):/Android/.test(u)?'Android '+((u.match(/Android ([\d.]+)/)||[])[1]||''):'Otro';var br=/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':/Firefox/.test(u)?'Firefox':'Navegador';return os+(m&&m[1]&&!/Linux|K$/.test(m[1])?' · '+m[1].trim():'')+' · '+br+(osInstalada()?' · instalada':'');}
+function sugPantalla(){return ({inicio:'Inicio',entreno:'Entreno',alim:'Comidas',prog:'Progreso',check:'Check-in'})[S.tab]||String(S.tab||'');}
+function vPopSug(){var g=S.sug||(S.sug={tipo:'',texto:'',env:0,err:'',ok:0});
+  if(g.ok)return hoja('<span style="width:56px;height:56px;border-radius:18px;background:#E7F5EE;display:flex;align-items:center;justify-content:center;align-self:center">'+svg('M5 12l5 5 9-10','#2E9E6B',28)+'</span><span class="big" style="font-size:21px;text-align:center">¡Gracias!</span><span style="font-size:14px;line-height:1.55;color:#5A5A5A;text-align:center">Tu comentario ya le llegó a tu coach. Con esto mejoramos la app para ti.</span><button class="btn" onclick="S.popPerf=1;S.sug=null;render()">Listo</button>');
+  var h='<span class="big" style="font-size:21px">Comentarios y sugerencias</span><span style="font-size:14px;line-height:1.5;color:#5A5A5A">Cuéntanos qué mejorarías de la app o qué te falló. Lo lee tu coach.</span>';
+  h+='<span class="k" style="margin-top:4px">¿Qué nos quieres contar?</span><div style="display:flex;gap:8px;flex-wrap:wrap">'+SUG_TIPOS.map(function(t){return '<button class="chip'+(g.tipo===t?' on':'')+'" onclick="S.sug.tipo=\''+t+'\';S.sug.err=\'\';renderSug()">'+t+'</button>';}).join('')+'</div>';
+  h+='<textarea id="sugTx" class="ckin" style="height:130px;padding:12px 14px;resize:none;line-height:1.45" maxlength="2000" placeholder="'+(g.tipo==='Algo no funciona'?'¿Qué pasó y qué estabas haciendo?':'Escribe aquí…')+'" oninput="S.sug.texto=this.value;S.sug.err=\'\'">'+esc(g.texto||'')+'</textarea>';
+  if(g.err)h+='<span style="font-size:13px;color:#9B2C2C">'+esc(g.err)+'</span>';
+  h+='<div style="display:flex;gap:8px"><button class="btn2" style="height:48px;flex:0 0 110px" onclick="S.popPerf=1;S.sug=null;render()">‹ Regresar</button><button class="btn" style="flex:1" '+(g.env?'disabled style="opacity:.6"':'')+' onclick="enviaSug()">'+(g.env?'Enviando…':'Enviar')+'</button></div>';
+  return hoja(h);}
+function renderSug(){var t=document.getElementById('sugTx');if(t&&S.sug)S.sug.texto=t.value;render();}
+function enviaSug(){var g=S.sug;if(!g)return;var t=document.getElementById('sugTx');if(t)g.texto=t.value;
+  if(!g.tipo){g.err='Elige qué nos quieres contar.';render();return;}if(!String(g.texto||'').trim()){g.err='Escribe tu comentario.';render();return;}
+  if(DEMO){g.ok=1;render();return;}
+  g.env=1;g.err='';render();
+  api({accion:'sugerencia',token:TOKEN,c:{tipo:g.tipo,texto:String(g.texto).trim(),pantalla:sugPantalla(),version:BUILD,celular:sugCel()}}).then(function(r){g.env=0;if(r&&r.ok)g.ok=1;else g.err=(r&&r.error)||'No se pudo enviar. Inténtalo otra vez.';render();}).catch(function(){g.env=0;g.err='Sin conexión. Inténtalo cuando tengas señal.';render();});}
 </script></body></html>
