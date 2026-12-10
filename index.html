@@ -1424,9 +1424,9 @@ function tutHola(){var n=String((D&&(D.perfil&&D.perfil.nombre||D.nombreCompleto
 function vTut(){var i=S.tut,p=TUT[i],n=TUT.length,muj=/^(F|MUJ)/i.test(String(D&&D.perfil&&D.perfil.sexo||'').trim()),COND='font-family:Archivo,sans-serif;font-stretch:75%;font-weight:800;letter-spacing:-.025em';
   var dots='<div style="display:flex;gap:6px;justify-content:center">';for(var k=0;k<n;k++)dots+='<i style="height:6px;border-radius:3px;width:'+(k===i?'22px':'6px')+';background:'+(k===i?'#B9A4F5':'rgba(255,255,255,.22)')+';transition:width .25s"></i>';dots+='</div>';
   var kick=p.k.replace('{HOLA}',tutHola()),tit=p.t.replace('{BIEN}',muj?'Bienvenida':'Bienvenido');
-  return '<div id="tutO" ontouchstart="TTX=event.touches[0].clientX" ontouchend="tutSw(event)" style="position:fixed;inset:0;z-index:70;background:#0F0D17;color:#fff;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none">'
+  return '<div id="tutO" style="position:fixed;inset:0;z-index:70;background:#0F0D17;color:#fff;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none">'
   +'<div style="position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(109,63,214,.40),transparent 64%);left:-200px;top:'+(p.v?80:200)+'px;pointer-events:none"></div>'
-  +'<div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 22px 0;flex-shrink:0"><img src="'+LOGO+'" alt="Team Bautista" style="height:40px">'+(p.last?'':'<button onclick="finTut()" style="border:0;background:none;color:#B4ADC6;font-weight:600;font-size:14px;padding:10px 0 10px 16px">Saltar</button>')+'</div>'
+  +'<div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 22px 0;flex-shrink:0"><img src="'+LOGO+'" alt="Team Bautista" style="height:40px">'+'</div>'
   +'<div style="position:relative;flex:1;min-height:0;overflow-y:auto;padding:0 22px 12px">'
   +(p.v?'<div style="margin-top:18px">'+p.v+'</div>':'')
   +'<div style="margin-top:'+(p.v?20:'min(60px,7vh)')+(p.v?'px':'')+';display:flex;flex-direction:column;gap:8px"><span style="'+COND+';font-size:20px;color:#B9A4F5;line-height:1">'+kick+'</span><span style="'+COND+';font-size:'+(p.v?40:56)+'px;line-height:.9">'+tit+'</span></div>'
@@ -1535,7 +1535,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){document.body.style.background='';document.body.style.overflow='';document.documentElement.style.overflow='';var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261210000647';
+var BUILD='20261210000725';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
@@ -1587,7 +1587,7 @@ function empuja(){try{history.pushState({tb:1},'');}catch(e){}}
 var CW=null;function armaCW(){if(CW||DEP>0||!('CloseWatcher' in window)||!('ontouchstart' in window))return;try{CW=new CloseWatcher();CW.onclose=function(){CW=null;if(!D)return;var x=document.getElementById('salirToast');if(x)x.remove();clearTimeout(SALIR_T);if(atras())armaCW();else{SALIENDO=true;avisoSalir();}};}catch(e){CW=null;}}
 var DEP=0;function guardia(){if(!D)return;if(CW){try{CW.destroy();}catch(e){}CW=null;}if(SALIENDO){SALIENDO=false;var x=document.getElementById('salirToast');if(x)x.remove();}while(DEP<6){empuja();DEP++;}}
 ['click','touchend','keydown'].forEach(function(ev){document.addEventListener(ev,guardia,true);});
-function atras(){if(S.tut!=null){finTut();return true;}
+function atras(){if(S.tut!=null)return true;
   if(D&&D.estado){if(D.estado==='formulario'&&FM&&FM.paso>0){fmIr(FM.paso-1);return true;}return false;}
   if(S.popK){S.popK=null;go('inicio');return true;}
   if(S.popSig){S.popSig=null;render();return true;}
