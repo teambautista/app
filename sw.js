@@ -1,4 +1,6 @@
 // Copia de la app en el celular: arranca aunque la señal sea mala.
+// Avisos al celular (OneSignal). Si no carga (sin señal), la app sigue funcionando.
+try{importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');}catch(e){}
 var C='tb-app-1',BASE=['./','./manifest.json','./icon.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(BASE);}).catch(function(){}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});

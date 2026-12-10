@@ -3,7 +3,7 @@
   "short_name": "Team Bautista",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0F0D17",
-  "theme_color": "#0F0D17",
+  "background_color": "#0F0F0F",
+  "theme_color": "#0F0F0F",
   "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
 }
