@@ -666,10 +666,9 @@ function marca(key,on,desc){paraAlarma();if(!on&&(faltaPrevia(key)||faltaSerie(k
 function vibra(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function mmss(t){t=Math.max(0,t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function iniRest(sg){paraAlarma();sg=Math.max(5,sg||0);S.rest=sg;S.restTot=sg;S.restEnd=Date.now()+sg*1000;S.restMin=false;vibra(120);descAviso(S.restEnd);}
-// Aviso de descanso fuera de la app: notificación 'corriendo' en el teléfono + push programado en el servidor para cuando termine
+// Aviso de descanso fuera de la app: push programado en el servidor para cuando termine
 var DESC_T=null;
-function descAviso(fin){if(DEMO||COACH||!TOKEN)return;clearTimeout(DESC_T);DESC_T=setTimeout(function(){try{api({accion:'descanso',token:TOKEN,fin:fin||0}).catch(function(){});}catch(e){}},fin?600:0);descNoti(fin);}
-function descNoti(fin){try{if(!('serviceWorker' in navigator)||!window.Notification||Notification.permission!=='granted')return;navigator.serviceWorker.ready.then(function(reg){return reg.getNotifications({tag:'tb-descanso'}).then(function(ns){ns.forEach(function(n){n.close();});if(!fin)return;var d=new Date(fin),h=d.getHours(),hh=(h%12||12)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+(h<12?' am':' pm'),sg=Math.round((fin-Date.now())/1000);return reg.showNotification('Descansando · '+mmss(sg),{body:'Termina a las '+hh+'. Te aviso cuando acabe.',tag:'tb-descanso',silent:true,icon:'icon.png',badge:'icon.png',timestamp:fin,data:{url:location.href}});});}).catch(function(){});}catch(e){}}
+function descAviso(fin){if(DEMO||COACH||!TOKEN)return;clearTimeout(DESC_T);DESC_T=setTimeout(function(){try{api({accion:'descanso',token:TOKEN,fin:fin||0}).catch(function(){});}catch(e){}},fin?600:0);}
 function ajRest(d){if(!(S.rest>0))return;S.restEnd=Math.max(Date.now()+1000,S.restEnd+d*1000);if(d>0)S.restTot+=d;S.rest=Math.ceil((S.restEnd-Date.now())/1000);descAviso(S.restEnd);render();}
 function saltaRest(){S.rest=0;S.restEnd=0;descAviso(0);render();}
 function restUI(){if(!(S.rest>0))return '';var C=263.9,tot=S.restTot||S.rest,off=C*(1-S.rest/tot);
@@ -1722,7 +1721,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){if(COACH){try{sessionStorage.clear();}catch(e){}document.body.classList.remove('coach');var b=document.getElementById('coachBar');if(b)b.remove();document.getElementById('app').innerHTML='<div style="padding:60px 24px;text-align:center;font-family:sans-serif"><b style="font-size:20px">Cerraste la vista del coach</b><p style="color:#686868">Ya puedes cerrar esta pestaña.</p></div>';return;}document.body.style.background='';document.body.style.overflow='';document.documentElement.style.overflow='';var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261215230352';
+var BUILD='20261215230501';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
