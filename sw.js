@@ -16,3 +16,6 @@ self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')re
   if(/(^|\.)(googleusercontent\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)){
     e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(x){return guarda(r,x);});}));}
 });
+// Notificación del descanso (la pone la app): al tocarla, abre la app.
+self.addEventListener('notificationclick',function(e){if(e.notification.tag!=='tb-descanso')return;e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){for(var i=0;i<cs.length;i++){if(cs[i].url.indexOf('/app/')>=0&&cs[i].focus)return cs[i].focus();}return self.clients.openWindow('./');}));});
