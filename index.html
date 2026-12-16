@@ -1689,12 +1689,14 @@ var TOKEN=null;try{TOKEN=localStorage.getItem('tb_token');}catch(e){}if(COACH)TO
 var LG={paso:1,correo:'',env:false,err:'',info:''};
 var SOLO_W=['comentario','pasos','peso','serie','comidaReg','supl','ajusteVisto','formulario','checkin','foto','sugerencia','pedirCodigo','verificar'],API_GRAVE=['checkin','formulario','foto','datos'];
 function soloLect(){var t=document.getElementById('soloToast');if(t)t.remove();t=document.createElement('div');t.id='soloToast';t.className='toast a-sube';t.style.cssText='justify-content:center;font-size:13px;font-weight:600;z-index:95';t.textContent='Vista del coach: solo lectura, no se guardó nada';document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove();},2600);}
-function api(body){var acc=body&&body.accion,t0=Date.now();
+var OCULTA_N=0;document.addEventListener('visibilitychange',function(){if(document.hidden)OCULTA_N++;});
+// Si la app se fue a segundo plano durante la petición, el celular la pausa o la corta: eso no se reporta como falla ni lentitud
+function api(body){var acc=body&&body.accion,t0=Date.now(),h0=OCULTA_N,enPlano=function(){return document.hidden||OCULTA_N!==h0;};
   if(COACH&&SOLO_W.indexOf(acc)>=0){soloLect();return Promise.resolve({ok:true,soloLectura:true});}
   return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.text();},function(err){
-      if(acc!=='error'&&navigator.onLine!==false&&API_GRAVE.indexOf(acc)>=0)errRep({m:'No llegó al servidor: '+acc+' ('+((err&&err.message)||err)+')',g:acc!=='datos'});
+      if(acc!=='error'&&navigator.onLine!==false&&!enPlano()&&API_GRAVE.indexOf(acc)>=0)errRep({m:'No llegó al servidor: '+acc+' ('+((err&&err.message)||err)+')',g:acc!=='datos'});
       throw err;})
-    .then(function(t){var dt=Date.now()-t0;if(dt>25000&&acc!=='error')errRep({m:'Lento: '+acc+' tardó '+Math.round(dt/1000)+' s'});
+    .then(function(t){var dt=Date.now()-t0;if(dt>25000&&acc!=='error'&&!enPlano())errRep({m:'Lento: '+acc+' tardó '+Math.round(dt/1000)+' s'});
       try{return JSON.parse(t);}catch(e){if(acc!=='error')errRep({m:'Respuesta rara del servidor: '+acc,d:String(t).slice(0,400),g:API_GRAVE.indexOf(acc)>=0});throw e;}});}
 function guardaToken(t){TOKEN=t;try{if(t)localStorage.setItem('tb_token',t);else localStorage.removeItem('tb_token');}catch(e){}}
 var SPLP=['Preparando tu plan','Acomodando tus comidas','Cargando tu entrenamiento','Revisando tu progreso'],SPLF=['Preparando tu registro','Cargando tus preguntas iniciales','Ya casi está'],SPLE=['Revisando tu registro','Viendo si tu plan ya está listo','Ya casi está'],SPLN=['Preparando todo','Conectando con tu coach','Ya casi está'],SPLM=SPLP,SPLT=null;
@@ -1724,7 +1726,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){if(COACH){try{sessionStorage.clear();}catch(e){}document.body.classList.remove('coach');var b=document.getElementById('coachBar');if(b)b.remove();document.getElementById('app').innerHTML='<div style="padding:60px 24px;text-align:center;font-family:sans-serif"><b style="font-size:20px">Cerraste la vista del coach</b><p style="color:#686868">Ya puedes cerrar esta pestaña.</p></div>';return;}document.body.style.background='';document.body.style.overflow='';document.documentElement.style.overflow='';var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261216003108';
+var BUILD='20261216032544';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
