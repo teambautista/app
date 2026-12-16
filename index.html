@@ -244,7 +244,7 @@ function vInicio(){
   var tot=0,done=0;if(b>=0)D.entreno.bloques[b].ejercicios.forEach(function(e,i){for(var k=0;k<e.series;k++){tot++;if(S.hechos[b+'-'+i+'-'+k])done++;}});
   var cMin=minCardio(semCardio(hi).cardio),cd=S.cardio[hi]||{},cHecho=cd.ok?(Number(cd.m)||cMin):0;
   var listoE=b<0||(tot&&done===tot),listoA=nC&&sa.n===nC,listoC=!cMin||!!cd.ok;
-  var frase=listoE&&listoA&&listoC?'Día completo. Brutal, sigue así.':(b>=0&&!listoE?'Hoy toca '+esc(cap(D.entreno.bloques[b].titulo).toLowerCase())+'. Vamos por ello.':'Hoy es descanso. Cumple tus comidas.');
+  var frase=listoE&&listoA&&listoC?'Día completo. Brutal, sigue así.':(b>=0&&!listoE?'Hoy toca '+esc(cap(D.entreno.bloques[b].titulo).toLowerCase())+'. Vamos por ello.':b>=0?(!listoC?'Pesas listas. Te falta tu cardio.':'Pesas listas. Cumple tus comidas.'):(!listoC?'Hoy no hay pesas. Te toca tu cardio.':'Hoy es descanso. Cumple tus comidas.'));
   var h=hdrG(gFecha(),'Hola, '+esc(nombre),frase,gHoy(),'');
   h+='<div class="body">';
   // Lo que toca ahora (tarjeta protagonista)
@@ -282,7 +282,7 @@ function vInicio(){
   var cAv=cardAvisos();if(cAv){var bi2=h.indexOf('<div class="body">');if(bi2>=0){bi2+=18;h=h.slice(0,bi2)+cAv+h.slice(bi2);}}
   if(ckc){if(!ckE&&dr<=1){var bi=h.indexOf('<div class="body">');if(bi>=0){bi+=18;h=h.slice(0,bi)+ckc+h.slice(bi);}else h+=ckc;}else h+=ckc;}
   h+='</div>';return h;}
-function diaCardio(){var hi=hoyIdx(),sm=D.entreno.semana;if(minCardio((sm[hi]||{}).cardio))return hi;var r=hi;diasEntreno().forEach(function(d){if(r===hi&&S.fin[d.b]&&!esHoy(d.b)&&minCardio((sm[d.i]||{}).cardio))r=d.i;});return r;}
+function diaCardio(){var hi=hoyIdx(),sm=D.entreno.semana;if(minCardio((sm[hi]||{}).cardio))return hi;var bh=bloquePorNombre((sm[hi]||{}).entreno);if(bh>=0&&Object.keys(S.hechos).some(function(k){return S.hechos[k]&&k.indexOf(bh+'-')===0;}))return hi;var r=hi;diasEntreno().forEach(function(d){if(r===hi&&S.fin[d.b]&&!esHoy(d.b)&&minCardio((sm[d.i]||{}).cardio))r=d.i;});return r;}
 function semCardio(i){return D.entreno.semana[i===hoyIdx()?diaCardio():i]||{};}
 function cambiaCardio(i,d){var m=minCardio(semCardio(i).cardio),c=S.cardio[i]=S.cardio[i]||{};c.m=String(Math.max(0,Math.min(240,(c.m!==undefined&&c.m!==''?Number(c.m)||0:m)+d)));guardaLocal();if(c.ok){clearTimeout(TMR.c);TMR.c=setTimeout(function(){encola('serie',cardioDatos(i));},900);}render();}
 function cardCardio(i){var s=semCardio(i),m=minCardio(s.cardio);if(!m)return '';var c=S.cardio[i]||{},ok=!!c.ok,pul=/coach/i.test(D.perfil.pulso||'')?'':D.perfil.pulso,v=c.m!==undefined&&c.m!==''?Number(c.m)||0:m;
@@ -1721,7 +1721,7 @@ function verificaCodigo(){if(LG.env)return;var el=document.getElementById('lgCod
 function sesionVencida(){guardaToken(null);D=null;LG={paso:1,correo:'',env:false,err:'Tu sesión venció. Vuelve a entrar con tu correo.',info:''};vLogin();}
 function salir(){if(COACH){try{sessionStorage.clear();}catch(e){}document.body.classList.remove('coach');var b=document.getElementById('coachBar');if(b)b.remove();document.getElementById('app').innerHTML='<div style="padding:60px 24px;text-align:center;font-family:sans-serif"><b style="font-size:20px">Cerraste la vista del coach</b><p style="color:#686868">Ya puedes cerrar esta pestaña.</p></div>';return;}document.body.style.background='';document.body.style.overflow='';document.documentElement.style.overflow='';var t=TOKEN;guardaToken(null);D=null;try{api({accion:'salir',token:t});}catch(e){}S.tab='inicio';LG={paso:1,correo:'',env:false,err:'',info:''};vLogin();}
 // ===== Versión nueva: si se publicó una actualización, la app se recarga sola =====
-var BUILD='20261216000310';
+var BUILD='20261216002727';
 function avisoVersion(v){if(document.getElementById('verToast'))return;var t=document.createElement('div');t.id='verToast';t.className='toast a-sube';t.style.cssText='z-index:70';t.innerHTML='<span style="flex:1;font-size:13px;font-weight:600">Hay una versión nueva de la app</span><button class="btn2" style="background:#6D3FD6;color:#fff;border:0;height:38px" onclick="location.replace(location.pathname+\'?v='+v+'\')">Actualizar</button>';document.body.appendChild(t);}
 function checaVersion(suave){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.v||j.v===BUILD)return;if(suave&&D){avisoVersion(j.v);return;}var k='tb_rl_'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}location.replace(location.pathname+'?v='+j.v);}).catch(function(){});}catch(e){}}
 checaVersion();
